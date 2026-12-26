@@ -44,11 +44,49 @@ public class MainActivity extends Activity{
   list=new ListView(this);list.setLayoutParams(new LinearLayout.LayoutParams(-1,dp(420)));ad=new ArrayAdapter<>(this,android.R.layout.simple_list_item_1,new ArrayList<>());list.setAdapter(ad);root.addView(list);
   list.setOnItemClickListener((p,v,i,id)->{if(i<view.size())play(view.get(i));});
   root.addView(tv("Only public free streams. We do not host or re-stream — audio comes directly from the station. Made in India",12,0xFF94A3B8,false));
-  setContentView(sv);applyTheme(prefs.getInt("theme",0));
+  FrameLayout frame=new FrameLayout(this);frame.setBackgroundColor(0xFF0B1020);
+  frame.addView(sv,new FrameLayout.LayoutParams(-1,-1));
+  frame.addView(makeSplash(),new FrameLayout.LayoutParams(-1,-1));
+  setContentView(frame);applyTheme(prefs.getInt("theme",0));
   search.addTextChangedListener(new TextWatcher(){public void afterTextChanged(Editable e){apply();}public void beforeTextChanged(CharSequence s,int a,int b,int c){}public void onTextChanged(CharSequence s,int a,int b,int c){}});
   load();
  }
 
+
+ View makeSplash(){
+  LinearLayout s=new LinearLayout(this);s.setOrientation(LinearLayout.VERTICAL);s.setGravity(Gravity.CENTER);
+  s.setPadding(dp(36),dp(36),dp(36),dp(36));
+  android.graphics.drawable.GradientDrawable gd=new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+    new int[]{0xFF070B18,0xFF1B1030,0xFF4A0E1E});
+  s.setBackground(gd);
+  ImageView logo=new ImageView(this);
+  int lid=getResources().getIdentifier("ic_radio","drawable",getPackageName());
+  if(lid!=0){android.graphics.drawable.Drawable d=getDrawable(lid).mutate();d.setTint(Color.WHITE);logo.setImageDrawable(d);}
+  logo.setPadding(dp(22),dp(22),dp(22),dp(22));
+  android.graphics.drawable.GradientDrawable lb=new android.graphics.drawable.GradientDrawable();lb.setColor(0xFFE11D48);lb.setCornerRadius(dp(26));logo.setBackground(lb);
+  logo.setElevation(dp(12));
+  s.addView(logo,new LinearLayout.LayoutParams(dp(96),dp(96)));
+  logo.setScaleX(0.7f);logo.setScaleY(0.7f);logo.setAlpha(0f);
+  logo.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(550).start();
+  TextView name=tv("Free Live Radio",32,Color.WHITE,true);name.setGravity(Gravity.CENTER);name.setPadding(0,dp(22),0,0);s.addView(name);
+  TextView live=tv("LIVE",12,Color.WHITE,true);setIcon(live,"dot",Color.WHITE);live.setGravity(Gravity.CENTER);
+  android.graphics.drawable.GradientDrawable pill=new android.graphics.drawable.GradientDrawable();pill.setColor(0xFFE11D48);pill.setCornerRadius(dp(999));live.setBackground(pill);
+  live.setPadding(dp(14),dp(5),dp(14),dp(5));
+  LinearLayout.LayoutParams llp=new LinearLayout.LayoutParams(-2,-2);llp.topMargin=dp(12);s.addView(live,llp);
+  TextView tag=tv("Radio stations from around the world",14,0xFF9AA4BD,false);
+  tag.setGravity(Gravity.CENTER);tag.setPadding(0,dp(16),0,0);s.addView(tag);
+  ProgressBar pb=new ProgressBar(this);
+  pb.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(0xFFFB7185));
+  LinearLayout.LayoutParams plp=new LinearLayout.LayoutParams(dp(44),dp(44));plp.topMargin=dp(30);s.addView(pb,plp);
+  TextView loading=tv("Loading stations...",13,0xFF9AA4BD,false);
+  loading.setGravity(Gravity.CENTER);loading.setPadding(0,dp(12),0,0);s.addView(loading);
+  TextView foot=tv("Made in India",12,0xFF9AA4BD,false);
+  foot.setGravity(Gravity.CENTER);foot.setPadding(0,dp(42),0,0);s.addView(foot);
+  s.postDelayed(()->s.animate().alpha(0f).setDuration(420)
+    .withEndAction(()->{if(s.getParent() instanceof ViewGroup)((ViewGroup)s.getParent()).removeView(s);})
+    .start(),1500);
+  return s;
+ }
  String themeName(int th){return new String[]{"Classic Wood","Midnight Neon","Royal Gold","Ocean Blue","Sunset","Mint Retro","Black Chrome"}[th%7];}
  void applyTheme(int th){int[] pc={0xFF6B3F22,0xFF1E1B4B,0xFF713F12,0xFF164E63,0xFF831843,0xFF059669,0xFF111827};int[] rc={0xFF0B1020,0xFF020617,0xFF1C0A00,0xFF082F49,0xFF2A0A1A,0xFFECFDF5,0xFF000000};if(playerBox!=null)playerBox.setBackgroundColor(pc[th%7]);if(rootBox!=null)rootBox.setBackgroundColor(rc[th%7]);}
  String tzCountry(){String tz=TimeZone.getDefault().getID();if(tz.equals("Asia/Karachi"))return"PK";if(tz.equals("Asia/Dhaka"))return"BD";if(tz.equals("Asia/Kathmandu"))return"NP";if(tz.equals("Asia/Dubai"))return"AE";if(tz.equals("Europe/London"))return"GB";if(tz.startsWith("America/"))return"US";return"IN";}
