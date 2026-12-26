@@ -194,9 +194,9 @@ header{position:relative;z-index:200;overflow:visible}
 </select>
 <select id="lang"><option value="all">Lang: All</option></select><select id="stateSel"><option value="all">State</option></select><select id="citySel"><option value="all">City</option></select>
 <button class="btn" id="favBtn"><svg class="ic" aria-hidden="true"><use href="#i-star"></use></svg> Favorites</button>
-<a class="btn tv" href="https://bhatijidev.github.io/free-live-tv/?v=20261226e"><svg class="ic" aria-hidden="true"><use href="#i-tv"></use></svg> Live TV</a>
+<a class="btn tv" href="https://bhatijidev.github.io/free-live-tv/?v=20261226f"><svg class="ic" aria-hidden="true"><use href="#i-tv"></use></svg> Live TV</a>
 <button class="btn" id="themeBtn" title="Change radio theme">Theme: Classic Wood</button><button class="btn" id="setBtn"><svg class="ic" aria-hidden="true"><use href="#i-gear"></use></svg> Settings</button>
-<a class="btn dl" href="FreeLiveRadio.apk?v=20261226e" download><svg class="ic" aria-hidden="true"><use href="#i-download"></use></svg> App Download</a>
+<a class="btn dl" href="FreeLiveRadio.apk?v=20261226f" download><svg class="ic" aria-hidden="true"><use href="#i-download"></use></svg> App Download</a>
 </div></header>
 <main>
 <section class="player radio" id="player"><div class="antenna"></div>
@@ -235,7 +235,7 @@ header{position:relative;z-index:200;overflow:visible}
 <button class="btn tv" id="closeModal" style="float:right"><svg class="ic" aria-hidden="true"><use href="#i-x"></use></svg> Close</button>
 <p class="note"><b>Disclaimer:</b> Only public, free radio streams. We do not host, store or re-stream anything — audio comes directly from the station's server. Names/logos belong to their owners. Rights holders: contact the source (Radio Browser / station host) and open a GitHub issue here — we will remove it from the list.</p>
 </div></div>
-<footer> <a href="https://bhatijidev.github.io/free-live-tv/?v=20261226e"><b>Watch Free Live TV</b></a> ·  <a href="FreeLiveRadio.apk?v=20261226e" download><b>Download the Android App</b></a><br>
+<footer> <a href="https://bhatijidev.github.io/free-live-tv/?v=20261226f"><b>Watch Free Live TV</b></a> ·  <a href="FreeLiveRadio.apk?v=20261226f" download><b>Download the Android App</b></a><br>
 Only public free streams · No hosting / re-streaming · Made in India</footer>
 <audio id="audio" crossorigin="anonymous"></audio>
 <script>
@@ -288,7 +288,7 @@ let actx,gainNode,bassNode,trebleNode;
 function ensureAudio(){if(actx)return;try{actx=new(window.AudioContext||window.webkitAudioContext)();const src=actx.createMediaElementSource(audio);bassNode=actx.createBiquadFilter();bassNode.type='lowshelf';bassNode.frequency.value=200;trebleNode=actx.createBiquadFilter();trebleNode.type='highshelf';trebleNode.frequency.value=4000;gainNode=actx.createGain();src.connect(bassNode).connect(trebleNode).connect(gainNode).connect(actx.destination)}catch(e){}}
 function applyAudio(){audio.volume=Math.min(1,S.vol/100);$('vol').value=S.vol;$('volPct').textContent=S.vol+'%';
  if(gainNode){gainNode.gain.value=Math.max(0,S.vol/100);bassNode.gain.value=S.bass;trebleNode.gain.value=S.treble}}
-function freqOf(s){let h=0;for(const c of s.name)h=(h*31+c.charCodeAt(0))%1000;return 87.5+h/1000*20.5}function play(s){cur=s;const f=freqOf(s);$('freqVal').textContent=f.toFixed(1)+' MHz';$('needle').style.left=((f-87.5)/20.5*100)+'%';$('tuneKnob').style.transform='rotate('+((f-87.5)/20.5*270-135)+'deg)';$('now').textContent=s.name;$('meta').textContent=[s.country,s.language,s.codec,s.bitrate?s.bitrate+' kbps':''].filter(Boolean).join(' · ');
+function freqOf(s){let h=0;for(const c of s.name)h=(h*31+c.charCodeAt(0))%1000;return 87.5+h/1000*20.5}function play(s){cur=s;audio.muted=false;if(!S.vol)S.vol=100;const f=freqOf(s);$('freqVal').textContent=f.toFixed(1)+' MHz';$('needle').style.left=((f-87.5)/20.5*100)+'%';$('tuneKnob').style.transform='rotate('+((f-87.5)/20.5*270-135)+'deg)';$('now').textContent=s.name;$('meta').textContent=[s.country,s.language,s.codec,s.bitrate?s.bitrate+' kbps':''].filter(Boolean).join(' · ');
  $('art').src=s.favicon||'';$('art').style.visibility=s.favicon?'visible':'hidden';syncFav();
  audio.src=s.url;ensureAudio();if(actx&&actx.state==='suspended')actx.resume();applyAudio();
  audio.play().then(()=>{$('status').textContent='Playing — audio comes directly from the station.'}).catch(()=>{$('status').textContent='Tap the play button for sound (the browser blocks autoplay).'});
@@ -297,7 +297,8 @@ function freqOf(s){let h=0;for(const c of s.name)h=(h*31+c.charCodeAt(0))%1000;r
 audio.onplaying=()=>{$('play').innerHTML='<svg class="ic lg" aria-hidden="true"><use href="#i-pause"></use></svg>';$('player').classList.add('playing')};
 audio.onpause=()=>{$('play').innerHTML='<svg class="ic lg" aria-hidden="true"><use href="#i-play"></use></svg>';$('player').classList.remove('playing')};
 audio.onerror=()=>{if(cur)$('status').textContent='This station is not playing right now — choose another, or tap Next.'};
-$('play').onclick=()=>{if(!cur&&view.length)return play(view[Math.floor(Math.random()*Math.min(view.length,30))]);audio.paused?audio.play():audio.pause()};
+$('play').onclick=()=>{if(!S.vol){S.vol=100;save()}audio.muted=false;applyAudio();if(!cur&&view.length)return play(view[Math.floor(Math.random()*Math.min(view.length,30))]);audio.paused?audio.play():audio.pause()};
+$('player').addEventListener('click',e=>{if(e.target.closest('button,input,select'))return;if(cur&&audio.paused){if(!S.vol)S.vol=100;audio.muted=false;applyAudio();audio.play().catch(()=>{})}});
 function step(d){if(!view.length)return;let i=cur?view.indexOf(cur):-1;play(view[(i+d+view.length)%view.length])}
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 $('favNow').onclick=()=>{if(cur){toggleFav(cur);apply()}};
