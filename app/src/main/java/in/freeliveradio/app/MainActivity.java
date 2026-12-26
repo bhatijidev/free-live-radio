@@ -11,36 +11,37 @@ public class MainActivity extends Activity{
  ExecutorService ex=Executors.newSingleThreadExecutor();Handler h=new Handler(Looper.getMainLooper());
  int dp(int v){return (int)(v*getResources().getDisplayMetrics().density);}
  TextView tv(String s,int sp,int col,boolean b){TextView t=new TextView(this);t.setText(s);t.setTextSize(sp);t.setTextColor(col);if(b)t.setTypeface(Typeface.DEFAULT_BOLD);return t;}
- Button btn(String s){Button b=new Button(this);b.setText(s);b.setAllCaps(false);return b;}
+ Button btn(String s){Button b=new Button(this);b.setText(s);b.setAllCaps(false);b.setTextSize(13);b.setMinWidth(0);b.setMinimumWidth(0);b.setSingleLine(true);b.setPadding(dp(6),0,dp(6),0);return b;}
+ LinearLayout.LayoutParams wlp(int h){return new LinearLayout.LayoutParams(0,dp(h),1);}
  void setIcon(TextView v,String name,int color){int id=getResources().getIdentifier("ic_"+name,"drawable",getPackageName());if(id==0)return;android.graphics.drawable.Drawable d=getDrawable(id);if(d==null)return;d=d.mutate();d.setTint(color);int s=dp(18);d.setBounds(0,0,s,s);v.setCompoundDrawables(d,null,null,null);v.setCompoundDrawablePadding(dp(6));}
  protected void onCreate(Bundle b){super.onCreate(b);prefs=getSharedPreferences("flr",MODE_PRIVATE);
   favs=new HashSet<>(prefs.getStringSet("favs",new HashSet<>()));vol=prefs.getInt("vol",100);country=prefs.getString("country",tzCountry());
-  ScrollView sv=new ScrollView(this);LinearLayout root=new LinearLayout(this);rootBox=root;root.setOrientation(LinearLayout.VERTICAL);root.setPadding(dp(16),dp(16),dp(16),dp(16));root.setBackgroundColor(0xFF0B1020);sv.addView(root);
-  TextView title=tv("Free Live Radio  LIVE",24,0xFFFFFFFF,true);setIcon(title,"radio",0xFFFB7185);root.addView(title);
+  ScrollView sv=new ScrollView(this);LinearLayout root=new LinearLayout(this);rootBox=root;root.setOrientation(LinearLayout.VERTICAL);root.setPadding(dp(12),dp(12),dp(12),dp(12));root.setBackgroundColor(0xFF0B1020);sv.addView(root);
+  TextView title=tv("Free Live Radio  LIVE",20,0xFFFFFFFF,true);title.setSingleLine(true);title.setEllipsize(android.text.TextUtils.TruncateAt.END);setIcon(title,"radio",0xFFFB7185);root.addView(title);
   LinearLayout row=new LinearLayout(this);row.setOrientation(LinearLayout.HORIZONTAL);
-  Button themeBtn=btn("Theme");themeBtn.setOnClickListener(v->{int th=(prefs.getInt("theme",0)+1)%7;prefs.edit().putInt("theme",th).apply();applyTheme(th);themeBtn.setText("Theme: "+themeName(th));});Button tvb=btn("Live TV");setIcon(tvb,"tv",Color.WHITE);tvb.setOnClickListener(v->startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://bhatijidev.github.io/free-live-tv/"))));
+  Button themeBtn=btn("Theme");themeBtn.setOnClickListener(v->{int th=(prefs.getInt("theme",0)+1)%7;prefs.edit().putInt("theme",th).apply();applyTheme(th);themeBtn.setText("Theme");Toast.makeText(this,"Theme: "+themeName(th),Toast.LENGTH_SHORT).show();});Button tvb=btn("Live TV");setIcon(tvb,"tv",Color.WHITE);tvb.setOnClickListener(v->startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://bhatijidev.github.io/free-live-tv/"))));
   Button set=btn("Settings");setIcon(set,"gear",Color.WHITE);set.setOnClickListener(v->settings());
   Button fav=btn("Favorites");setIcon(fav,"star",0xFFFACC15);fav.setOnClickListener(v->{favOnly=!favOnly;apply();});
-  row.addView(tvb);row.addView(fav);row.addView(set);row.addView(themeBtn);root.addView(row);
-  search=new EditText(this);search.setHint("Search stations… Hindi, Bollywood, news");search.setTextColor(Color.WHITE);search.setHintTextColor(0xFF94A3B8);root.addView(search);
+  LinearLayout.LayoutParams rlp=wlp(46);rlp.rightMargin=dp(6);tvb.setLayoutParams(rlp);LinearLayout.LayoutParams rlp2=wlp(46);rlp2.rightMargin=dp(6);fav.setLayoutParams(rlp2);LinearLayout.LayoutParams rlp3=wlp(46);rlp3.rightMargin=dp(6);set.setLayoutParams(rlp3);themeBtn.setLayoutParams(wlp(46));row.addView(tvb);row.addView(fav);row.addView(set);row.addView(themeBtn);root.addView(row);
+  search=new EditText(this);search.setHint("Search stations… Hindi, Bollywood, news");search.setTextColor(Color.WHITE);search.setHintTextColor(0xFF94A3B8);search.setSingleLine(true);root.addView(search,new LinearLayout.LayoutParams(-1,dp(48)));
   Spinner sp=new Spinner(this);List<String> names=new ArrayList<>();int sel=0;for(int i=0;i<countries.length;i++){names.add(countries[i][1]);if(countries[i][0].equals(country))sel=i;}
-  sp.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,names));sp.setSelection(sel);root.addView(sp);
-  langSp=new Spinner(this);stateSp=new Spinner(this);citySp=new Spinner(this);root.addView(langSp);root.addView(stateSp);root.addView(citySp);
+  sp.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,names));sp.setSelection(sel);root.addView(sp,new LinearLayout.LayoutParams(-1,dp(48)));
+  langSp=new Spinner(this);stateSp=new Spinner(this);citySp=new Spinner(this);root.addView(langSp,new LinearLayout.LayoutParams(-1,dp(48)));root.addView(stateSp,new LinearLayout.LayoutParams(-1,dp(48)));root.addView(citySp,new LinearLayout.LayoutParams(-1,dp(48)));
   langSp.setOnItemSelectedListener(selListener(0));stateSp.setOnItemSelectedListener(selListener(1));citySp.setOnItemSelectedListener(selListener(2));
   sp.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){public void onItemSelected(AdapterView<?>p,View v,int i,long id){String c=countries[i][0];if(!c.equals(country)||all.isEmpty()){country=c;lang="all";stateSel="all";citySel="all";prefs.edit().putString("country",c).apply();load();}}public void onNothingSelected(AdapterView<?>p){}});
-  LinearLayout player=new LinearLayout(this);playerBox=player;player.setOrientation(LinearLayout.VERTICAL);player.setPadding(dp(16),dp(16),dp(16),dp(16));player.setBackgroundColor(0xFF6B3F22);TextView dial=tv("FM  87.5    92    96    100    104    108 MHz",13,0xFF451A03,true);dial.setBackgroundColor(0xFFFDE68A);dial.setPadding(dp(10),dp(10),dp(10),dp(10));dial.setGravity(Gravity.CENTER);player.addView(dial);TextView grill=tv("SPEAKER",16,0xFFFFEDD5,true);setIcon(grill,"vol",0xFFFFEDD5);grill.setGravity(Gravity.CENTER);player.addView(grill);
-  now=tv("Select a station to play",22,0xFFFDE68A,true);now.setBackgroundColor(0xFF111827);now.setPadding(dp(10),dp(10),dp(10),dp(10));meta=tv("",14,0xFFFFEDD5,false);status=tv("Loading…",14,0xFFE2E8F0,false);
+  LinearLayout player=new LinearLayout(this);playerBox=player;player.setOrientation(LinearLayout.VERTICAL);player.setPadding(dp(14),dp(14),dp(14),dp(14));player.setBackgroundColor(0xFF6B3F22);TextView dial=tv("FM 87.5  92  96  100  104  108 MHz",12,0xFF451A03,true);dial.setSingleLine(true);dial.setEllipsize(android.text.TextUtils.TruncateAt.END);dial.setBackgroundColor(0xFFFDE68A);dial.setPadding(dp(10),dp(10),dp(10),dp(10));dial.setGravity(Gravity.CENTER);player.addView(dial);TextView grill=tv("SPEAKER",16,0xFFFFEDD5,true);setIcon(grill,"vol",0xFFFFEDD5);grill.setGravity(Gravity.CENTER);player.addView(grill);
+  now=tv("Select a station to play",19,0xFFFDE68A,true);now.setMaxLines(2);now.setEllipsize(android.text.TextUtils.TruncateAt.END);now.setBackgroundColor(0xFF111827);now.setPadding(dp(10),dp(10),dp(10),dp(10));meta=tv("",14,0xFFFFEDD5,false);status=tv("Loading…",14,0xFFE2E8F0,false);
   player.addView(now);player.addView(meta);
   LinearLayout ctr=new LinearLayout(this);ctr.setOrientation(LinearLayout.HORIZONTAL);ctr.setGravity(Gravity.CENTER);
-  Button prev=btn("Prev"),next=btn("Next");setIcon(prev,"prev",Color.WHITE);setIcon(next,"next",Color.WHITE);playBtn=btn("Play");setIcon(playBtn,"play",Color.WHITE);favBtn=btn("Favorite");setIcon(favBtn,"star",0xFFFACC15);
+  Button prev=btn("Prev"),next=btn("Next");setIcon(prev,"prev",Color.WHITE);setIcon(next,"next",Color.WHITE);playBtn=btn("Play");setIcon(playBtn,"play",Color.WHITE);favBtn=btn("Fav");favBtn.setContentDescription("Add to favorites");setIcon(favBtn,"star",0xFFFACC15);
   prev.setOnClickListener(v->step(-1));next.setOnClickListener(v->step(1));playBtn.setOnClickListener(v->toggle());favBtn.setOnClickListener(v->{if(cur!=null){if(favs.contains(cur.url))favs.remove(cur.url);else favs.add(cur.url);prefs.edit().putStringSet("favs",favs).apply();syncFav();apply();}});
-  ctr.addView(prev);ctr.addView(playBtn);ctr.addView(next);ctr.addView(favBtn);player.addView(ctr);
+  LinearLayout.LayoutParams c1=wlp(48);c1.rightMargin=dp(6);prev.setLayoutParams(c1);LinearLayout.LayoutParams c2=wlp(48);c2.rightMargin=dp(6);playBtn.setLayoutParams(c2);LinearLayout.LayoutParams c3=wlp(48);c3.rightMargin=dp(6);next.setLayoutParams(c3);favBtn.setLayoutParams(wlp(48));ctr.addView(prev);ctr.addView(playBtn);ctr.addView(next);ctr.addView(favBtn);player.addView(ctr);
   player.addView(tv("VOLUME knob — up to 200%",14,Color.WHITE,false));
   volBar=new SeekBar(this);volBar.setMax(200);volBar.setProgress(vol);player.addView(volBar);
   volBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onProgressChanged(SeekBar s,int p,boolean u){vol=p;prefs.edit().putInt("vol",p).apply();applyVol();}public void onStartTrackingTouch(SeekBar s){}public void onStopTrackingTouch(SeekBar s){}});
   player.addView(status);root.addView(player);
   root.addView(tv("Stations — tap to play",18,Color.WHITE,true));
-  list=new ListView(this);list.setLayoutParams(new LinearLayout.LayoutParams(-1,dp(520)));ad=new ArrayAdapter<>(this,android.R.layout.simple_list_item_1,new ArrayList<>());list.setAdapter(ad);root.addView(list);
+  list=new ListView(this);list.setLayoutParams(new LinearLayout.LayoutParams(-1,dp(420)));ad=new ArrayAdapter<>(this,android.R.layout.simple_list_item_1,new ArrayList<>());list.setAdapter(ad);root.addView(list);
   list.setOnItemClickListener((p,v,i,id)->{if(i<view.size())play(view.get(i));});
   root.addView(tv("Only public free streams. We do not host or re-stream — audio comes directly from the station. Made in India",12,0xFF94A3B8,false));
   setContentView(sv);applyTheme(prefs.getInt("theme",0));
@@ -76,7 +77,7 @@ public class MainActivity extends Activity{
  void applyVol(){if(mp!=null){float v=Math.min(1f,vol/100f);mp.setVolume(v,v);try{LoudnessEnhancer le=new LoudnessEnhancer(mp.getAudioSessionId());le.setTargetGain(Math.max(0,(vol-100)*12));le.setEnabled(vol>100);}catch(Exception e){}}}
  void toggle(){if(cur==null){if(!view.isEmpty())play(view.get(0));return;}if(mp==null){play(cur);return;}if(mp.isPlaying()){mp.pause();playBtn.setText("Play");setIcon(playBtn,"play",Color.WHITE);}else{mp.start();playBtn.setText("Pause");setIcon(playBtn,"pause",Color.WHITE);}}
  void step(int d){if(view.isEmpty())return;int i=cur==null?-1:view.indexOf(cur);play(view.get((i+d+view.size())%view.size()));}
- void syncFav(){favBtn.setText(cur!=null&&favs.contains(cur.url)?"Favourited":"Add to favourites");setIcon(favBtn,"star",0xFFFACC15);}
+ void syncFav(){favBtn.setText(cur!=null&&favs.contains(cur.url)?"Saved":"Fav");setIcon(favBtn,"star",0xFFFACC15);}
  void settings(){String[] items={"Audio: Normal","Audio: Voice Clear","Audio: Bass Boost","Audio: Extra Loud","Sleep 15 min","Sleep 30 min","Sleep Off","Auto-play random: "+(prefs.getBoolean("autoplay",true)?"ON":"OFF"),"Live TV"};
   new AlertDialog.Builder(this).setTitle("Settings — everything is here").setItems(items,(d,w)->{
    if(w<=3){vol=new int[]{100,120,110,180}[w];volBar.setProgress(vol);applyVol();}
@@ -84,5 +85,17 @@ public class MainActivity extends Activity{
    else if(w==7)prefs.edit().putBoolean("autoplay",!prefs.getBoolean("autoplay",true)).apply();
    else if(w==8)startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://bhatijidev.github.io/free-live-tv/")));
   }).setNegativeButton("Close",null).show();}
+ boolean playingNow(){try{return mp!=null&&mp.isPlaying();}catch(Exception e){return false;}}
+ boolean enterPip(){if(Build.VERSION.SDK_INT<26||!playingNow())return false;
+  try{if(!getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_PICTURE_IN_PICTURE))return false;
+  PictureInPictureParams.Builder b=new PictureInPictureParams.Builder().setAspectRatio(new android.util.Rational(16,9));
+  if(Build.VERSION.SDK_INT>=31)b.setAutoEnterEnabled(true);
+  return enterPictureInPictureMode(b.build());}catch(Exception e){return false;}}
+ protected void onUserLeaveHint(){super.onUserLeaveHint();enterPip();}
+ public void onBackPressed(){if(!enterPip())super.onBackPressed();}
+ public void onPictureInPictureModeChanged(boolean inPip,android.content.res.Configuration c){
+  super.onPictureInPictureModeChanged(inPip,c);
+  if(rootBox!=null)for(int i=0;i<rootBox.getChildCount();i++){
+   View v=rootBox.getChildAt(i);v.setVisibility(inPip&&v!=playerBox?View.GONE:View.VISIBLE);}}
  protected void onDestroy(){if(mp!=null)mp.release();super.onDestroy();}
 }
