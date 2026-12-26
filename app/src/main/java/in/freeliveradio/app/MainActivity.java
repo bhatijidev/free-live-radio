@@ -5,7 +5,7 @@ import org.json.*;import java.io.*;import java.net.*;import java.util.*;import j
 public class MainActivity extends Activity{
  static class St{String name="",url="",tags="",country="",lang="",codec="",fav="",state="",city="";int bitrate,clicks;}
  List<St> all=new ArrayList<>(),view=new ArrayList<>();St cur;MediaPlayer mp;int vol=100;
- TextView now,meta,status;Button playBtn,favBtn;EditText search;ListView list;ArrayAdapter<String> ad;SeekBar volBar;
+ TextView now,meta,status;LinearLayout playerBox,rootBox;Button playBtn,favBtn;EditText search;ListView list;ArrayAdapter<String> ad;SeekBar volBar;
  SharedPreferences prefs;Set<String> favs;boolean favOnly=false;String country="IN",lang="all",stateSel="all",citySel="all";Spinner langSp,stateSp,citySp;List<String> langVals=new ArrayList<>(),stateVals=new ArrayList<>(),cityVals=new ArrayList<>();
  String[][] countries={{"IN"," India"},{"hindi"," Hindi Radio"},{"PK"," Pakistan"},{"BD"," Bangladesh"},{"NP"," Nepal"},{"AE"," UAE"},{"GB"," UK"},{"US"," USA"},{"world"," World Top"},{"soma"," SomaFM"}};
  ExecutorService ex=Executors.newSingleThreadExecutor();Handler h=new Handler(Looper.getMainLooper());
@@ -14,20 +14,20 @@ public class MainActivity extends Activity{
  Button btn(String s){Button b=new Button(this);b.setText(s);b.setAllCaps(false);return b;}
  protected void onCreate(Bundle b){super.onCreate(b);prefs=getSharedPreferences("flr",MODE_PRIVATE);
   favs=new HashSet<>(prefs.getStringSet("favs",new HashSet<>()));vol=prefs.getInt("vol",100);country=prefs.getString("country",tzCountry());
-  ScrollView sv=new ScrollView(this);LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(dp(16),dp(16),dp(16),dp(16));root.setBackgroundColor(0xFF0B1020);sv.addView(root);
+  ScrollView sv=new ScrollView(this);LinearLayout root=new LinearLayout(this);rootBox=root;root.setOrientation(LinearLayout.VERTICAL);root.setPadding(dp(16),dp(16),dp(16),dp(16));root.setBackgroundColor(0xFF0B1020);sv.addView(root);
   root.addView(tv(" Free Live Radio  ● LIVE",24,0xFFFFFFFF,true));
   LinearLayout row=new LinearLayout(this);row.setOrientation(LinearLayout.HORIZONTAL);
-  Button tvb=btn(" Live TV");tvb.setOnClickListener(v->startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://bhatijidev.github.io/free-live-tv/"))));
+  Button themeBtn=btn("Theme");themeBtn.setOnClickListener(v->{int th=(prefs.getInt("theme",0)+1)%7;prefs.edit().putInt("theme",th).apply();applyTheme(th);themeBtn.setText("Theme: "+themeName(th));});Button tvb=btn(" Live TV");tvb.setOnClickListener(v->startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://bhatijidev.github.io/free-live-tv/"))));
   Button set=btn("⚙ Settings");set.setOnClickListener(v->settings());
   Button fav=btn("★ Favorites");fav.setOnClickListener(v->{favOnly=!favOnly;apply();});
-  row.addView(tvb);row.addView(fav);row.addView(set);root.addView(row);
+  row.addView(tvb);row.addView(fav);row.addView(set);row.addView(themeBtn);root.addView(row);
   search=new EditText(this);search.setHint("Search stations… Hindi, Bollywood, news");search.setTextColor(Color.WHITE);search.setHintTextColor(0xFF94A3B8);root.addView(search);
   Spinner sp=new Spinner(this);List<String> names=new ArrayList<>();int sel=0;for(int i=0;i<countries.length;i++){names.add(countries[i][1]);if(countries[i][0].equals(country))sel=i;}
   sp.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,names));sp.setSelection(sel);root.addView(sp);
   langSp=new Spinner(this);stateSp=new Spinner(this);citySp=new Spinner(this);root.addView(langSp);root.addView(stateSp);root.addView(citySp);
   langSp.setOnItemSelectedListener(selListener(0));stateSp.setOnItemSelectedListener(selListener(1));citySp.setOnItemSelectedListener(selListener(2));
   sp.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){public void onItemSelected(AdapterView<?>p,View v,int i,long id){String c=countries[i][0];if(!c.equals(country)||all.isEmpty()){country=c;lang="all";stateSel="all";citySel="all";prefs.edit().putString("country",c).apply();load();}}public void onNothingSelected(AdapterView<?>p){}});
-  LinearLayout player=new LinearLayout(this);player.setOrientation(LinearLayout.VERTICAL);player.setPadding(dp(16),dp(16),dp(16),dp(16));player.setBackgroundColor(0xFF6B3F22);TextView dial=tv("FM  87.5    92    96    100    104    108 MHz",13,0xFF451A03,true);dial.setBackgroundColor(0xFFFDE68A);dial.setPadding(dp(10),dp(10),dp(10),dp(10));dial.setGravity(Gravity.CENTER);player.addView(dial);TextView grill=tv("◉  SPEAKER  ◉",16,0xFFFFEDD5,true);grill.setGravity(Gravity.CENTER);player.addView(grill);
+  LinearLayout player=new LinearLayout(this);playerBox=player;player.setOrientation(LinearLayout.VERTICAL);player.setPadding(dp(16),dp(16),dp(16),dp(16));player.setBackgroundColor(0xFF6B3F22);TextView dial=tv("FM  87.5    92    96    100    104    108 MHz",13,0xFF451A03,true);dial.setBackgroundColor(0xFFFDE68A);dial.setPadding(dp(10),dp(10),dp(10),dp(10));dial.setGravity(Gravity.CENTER);player.addView(dial);TextView grill=tv("◉  SPEAKER  ◉",16,0xFFFFEDD5,true);grill.setGravity(Gravity.CENTER);player.addView(grill);
   now=tv("Select a station to play",22,0xFFFDE68A,true);now.setBackgroundColor(0xFF111827);now.setPadding(dp(10),dp(10),dp(10),dp(10));meta=tv("",14,0xFFFFEDD5,false);status=tv("Loading…",14,0xFFE2E8F0,false);
   player.addView(now);player.addView(meta);
   LinearLayout ctr=new LinearLayout(this);ctr.setOrientation(LinearLayout.HORIZONTAL);ctr.setGravity(Gravity.CENTER);
@@ -42,10 +42,13 @@ public class MainActivity extends Activity{
   list=new ListView(this);list.setLayoutParams(new LinearLayout.LayoutParams(-1,dp(520)));ad=new ArrayAdapter<>(this,android.R.layout.simple_list_item_1,new ArrayList<>());list.setAdapter(ad);root.addView(list);
   list.setOnItemClickListener((p,v,i,id)->{if(i<view.size())play(view.get(i));});
   root.addView(tv("Only public free streams. We do not host or re-stream — audio comes directly from the station. Made in India",12,0xFF94A3B8,false));
-  setContentView(sv);
+  setContentView(sv);applyTheme(prefs.getInt("theme",0));
   search.addTextChangedListener(new TextWatcher(){public void afterTextChanged(Editable e){apply();}public void beforeTextChanged(CharSequence s,int a,int b,int c){}public void onTextChanged(CharSequence s,int a,int b,int c){}});
   load();
  }
+
+ String themeName(int th){return new String[]{"Classic Wood","Midnight Neon","Royal Gold","Ocean Blue","Sunset","Mint Retro","Black Chrome"}[th%7];}
+ void applyTheme(int th){int[] pc={0xFF6B3F22,0xFF1E1B4B,0xFF713F12,0xFF164E63,0xFF831843,0xFF059669,0xFF111827};int[] rc={0xFF0B1020,0xFF020617,0xFF1C0A00,0xFF082F49,0xFF2A0A1A,0xFFECFDF5,0xFF000000};if(playerBox!=null)playerBox.setBackgroundColor(pc[th%7]);if(rootBox!=null)rootBox.setBackgroundColor(rc[th%7]);}
  String tzCountry(){String tz=TimeZone.getDefault().getID();if(tz.equals("Asia/Karachi"))return"PK";if(tz.equals("Asia/Dhaka"))return"BD";if(tz.equals("Asia/Kathmandu"))return"NP";if(tz.equals("Asia/Dubai"))return"AE";if(tz.equals("Europe/London"))return"GB";if(tz.startsWith("America/"))return"US";return"IN";}
  String http(String u)throws Exception{HttpURLConnection c=(HttpURLConnection)new URL(u).openConnection();c.setRequestProperty("User-Agent","FreeLiveRadio/1.0");c.setConnectTimeout(15000);c.setReadTimeout(20000);BufferedReader r=new BufferedReader(new InputStreamReader(c.getInputStream(),"UTF-8"));StringBuilder s=new StringBuilder();String l;while((l=r.readLine())!=null)s.append(l);return s.toString();}
  void load(){status.setText("Loading stations…");ex.execute(()->{List<St> out=new ArrayList<>();

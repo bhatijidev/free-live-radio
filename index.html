@@ -43,6 +43,19 @@ footer{color:#94a3b8;text-align:center;padding:26px 16px;line-height:1.7}
 .lcd h1{color:#fde68a;font-family:ui-monospace,monospace}
 @media(max-width:760px){.rbody{grid-template-columns:1fr}.grill{margin:auto}.knobs{flex-direction:row;justify-content:center}}
 @media(max-width:640px){.player{grid-template-columns:1fr;text-align:center}.art{margin:auto}.controls{justify-content:center}.viz{justify-content:center}}
+
+.radio{transition:background .5s,border-color .5s}
+.radio[data-theme="neon"]{background:linear-gradient(160deg,#1e1b4b,#111827 55%,#020617);border-color:#7c3aed}
+.radio[data-theme="neon"] .dial{background:linear-gradient(#111827,#1e293b);color:#22d3ee;border-color:#7c3aed}
+.radio[data-theme="neon"] .lcd{color:#f0abfc}.radio[data-theme="neon"] .lcd h1{color:#f0abfc}
+.radio[data-theme="gold"]{background:linear-gradient(160deg,#713f12,#451a03 55%,#1c0a00);border-color:#f59e0b}
+.radio[data-theme="ocean"]{background:linear-gradient(160deg,#0e7490,#164e63 55%,#082f49);border-color:#22d3ee}
+.radio[data-theme="ocean"] .dial{background:linear-gradient(#ecfeff,#a5f3fc);color:#164e63;border-color:#0891b2}
+.radio[data-theme="sunset"]{background:linear-gradient(160deg,#9a3412,#831843 55%,#4c0519);border-color:#fb7185}
+.radio[data-theme="mint"]{background:linear-gradient(160deg,#a7f3d0,#6ee7b7 55%,#059669);border-color:#065f46}
+.radio[data-theme="mint"] .knoblab,.radio[data-theme="mint"] .note{color:#064e3b}
+.radio[data-theme="chrome"]{background:linear-gradient(160deg,#374151,#111827 55%,#000);border-color:#9ca3af}
+.radio[data-theme="chrome"] .dial{background:linear-gradient(#f9fafb,#d1d5db);color:#111827;border-color:#6b7280}
 .ic{width:18px;height:18px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}</style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-tv" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="m8 3 4 4 4-4"/></symbol>
 <symbol id="i-radio" viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="10" rx="2"/><circle cx="8" cy="15" r="2.5"/><path d="M14 14h4M14 17h4M5 10l11-6"/></symbol>
@@ -68,7 +81,7 @@ footer{color:#94a3b8;text-align:center;padding:26px 16px;line-height:1.7}
 <select id="lang"><option value="all">Language: All</option></select><select id="stateSel"><option value="all">State: All</option></select><select id="citySel"><option value="all">City: All</option></select>
 <button class="btn" id="favBtn"><svg class="ic" aria-hidden="true"><use href="#i-star"></use></svg> Favorites</button>
 <a class="btn tv" href="https://bhatijidev.github.io/free-live-tv/"><svg class="ic" aria-hidden="true"><use href="#i-tv"></use></svg> Live TV</a>
-<button class="btn" id="setBtn"><svg class="ic" aria-hidden="true"><use href="#i-gear"></use></svg> Settings</button>
+<button class="btn" id="themeBtn" title="Change radio theme">Theme: Classic Wood</button><button class="btn" id="setBtn"><svg class="ic" aria-hidden="true"><use href="#i-gear"></use></svg> Settings</button>
 <a class="btn dl" href="FreeLiveRadio.apk" download><svg class="ic" aria-hidden="true"><use href="#i-download"></use></svg> App Download</a>
 </div></header>
 <main>
@@ -112,7 +125,7 @@ Only public free streams · No hosting / re-streaming · Made in India</footer>
 <audio id="audio" crossorigin="anonymous"></audio>
 <script>
 const $=id=>document.getElementById(id),audio=$('audio');
-const DEF={country:'IN',lang:'all',state:'all',city:'all',vol:100,preset:'normal',bass:0,treble:0,sleep:0,sort:'pop',autoplay:true,cat:'All'};
+const DEF={country:'IN',lang:'all',state:'all',city:'all',vol:100,preset:'normal',bass:0,treble:0,sleep:0,sort:'pop',autoplay:true,cat:'All',theme:0};
 let S={...DEF};try{const x=JSON.parse(localStorage.getItem('flr_settings'));if(x&&typeof x==='object')S={...DEF,...x}}catch(e){}
 const save=()=>{try{localStorage.setItem('flr_settings',JSON.stringify(S))}catch(e){}};
 let stations=[],view=[],cur=null,cat=S.cat||'All',favOnly=false,sleepT=null;
@@ -187,6 +200,11 @@ $('country').onchange=e=>{S.country=e.target.value;S.lang='all';S.state='all';S.
 $('lang').onchange=e=>{S.lang=e.target.value;save();apply()};$('stateSel').onchange=e=>{S.state=e.target.value;save();apply()};$('citySel').onchange=e=>{S.city=e.target.value;save();apply()};
 $('favBtn').onclick=()=>{favOnly=!favOnly;$('favBtn').classList.toggle('on',favOnly);apply()};
 // Settings popup
+
+const THEMES=[['wood','Classic Wood'],['neon','Midnight Neon'],['gold','Royal Gold'],['ocean','Ocean Blue'],['sunset','Sunset'],['mint','Mint Retro'],['chrome','Black Chrome']];
+function applyTheme(){$('player').dataset.theme=THEMES[S.theme%THEMES.length][0];$('themeBtn').textContent='Theme: '+THEMES[S.theme%THEMES.length][1]}
+$('themeBtn').onclick=()=>{S.theme=((S.theme||0)+1)%THEMES.length;save();applyTheme()};
+applyTheme();
 $('setBtn').onclick=()=>$('modal').classList.add('show');
 $('closeModal').onclick=()=>$('modal').classList.remove('show');
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal')$('modal').classList.remove('show')});
