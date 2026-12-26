@@ -1,0 +1,177 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Live Radio — India & World Radio Stations</title><meta name="description" content="Listen to free live radio stations from India and around the world. No sign-up.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b1020;color:#eef2ff}
+a{color:#7dd3fc}header{position:sticky;top:0;z-index:50;background:rgba(11,16,32,.94);backdrop-filter:blur(10px);border-bottom:1px solid #26304d}
+.bar{max-width:1240px;margin:auto;padding:12px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.logo{font-size:24px;font-weight:900;white-space:nowrap}.logo b{color:#fb7185}.live{background:#e11d48;color:#fff;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:800}
+.searchwrap{position:relative;flex:1;min-width:220px}input,select,button{font:inherit}
+#q{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #334155;background:#111827;color:#fff;outline:none}
+#drop{position:absolute;left:0;right:0;top:52px;background:#111827;border:1px solid #334155;border-radius:14px;overflow:hidden;display:none;box-shadow:0 20px 50px #0009;max-height:420px;overflow-y:auto}
+#drop.show{display:block}.di{display:flex;gap:10px;align-items:center;padding:10px 12px;cursor:pointer}.di:hover,.di.sel{background:#1e293b}.di img{width:38px;height:38px;border-radius:9px;object-fit:cover;background:#1f2937}.di small{color:#94a3b8;display:block}.di .play{margin-left:auto;color:#4ade80;font-weight:800}
+.btn,select{padding:11px 13px;border-radius:12px;border:1px solid #334155;background:#16213b;color:#eef2ff;cursor:pointer;text-decoration:none;font-weight:700}
+.btn.on{background:#e11d48;border-color:#e11d48}.btn.tv{background:#dc2626;border-color:#dc2626;color:#fff}.btn.dl{background:#16a34a;border-color:#16a34a;color:#fff}
+main{max-width:1240px;margin:auto;padding:18px 16px 40px}
+.player{background:linear-gradient(135deg,#1e1b4b,#831843 60%,#7c2d12);border:1px solid #ffffff22;border-radius:24px;padding:22px;display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:center;box-shadow:0 24px 60px #0008}
+.art{width:150px;height:150px;border-radius:22px;object-fit:cover;background:#111827;border:1px solid #fff3}
+h1{margin:0 0 6px;font-size:clamp(24px,4vw,40px)}#meta{color:#fecdd3}.viz{display:flex;gap:4px;align-items:flex-end;height:42px;margin:14px 0}.viz i{width:7px;background:linear-gradient(#fda4af,#fb7185);border-radius:99px;height:12px}
+.playing .viz i{animation:b 0.9s ease-in-out infinite alternate}.viz i:nth-child(3n){animation-delay:.2s}.viz i:nth-child(4n){animation-delay:.4s}@keyframes b{from{height:8px}to{height:42px}}
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.big{width:64px;height:64px;border-radius:50%;border:0;background:#fff;color:#be123c;font-size:26px;cursor:pointer;font-weight:900}
+.cbtn{padding:11px 14px;border-radius:999px;border:1px solid #ffffff44;background:#ffffff18;color:#fff;cursor:pointer;font-weight:800}
+input[type=range]{accent-color:#fb7185}.note{color:#cbd5e1;font-size:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.chip{padding:8px 13px;border-radius:999px;background:#16213b;border:1px solid #334155;color:#e2e8f0;cursor:pointer}.chip.on{background:#e11d48;border-color:#e11d48;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.card{background:#111827;border:1px solid #26304d;border-radius:18px;padding:14px;display:flex;gap:12px;cursor:pointer;content-visibility:auto;contain-intrinsic-size:92px}.card:hover{border-color:#fb7185;transform:translateY(-1px)}.card img{width:58px;height:58px;border-radius:14px;object-fit:cover;background:#1f2937}.card h3{margin:0 0 4px;font-size:16px}.card p{margin:0;color:#94a3b8;font-size:13px}.star{margin-left:auto;background:none;border:0;color:#64748b;font-size:22px;cursor:pointer}.star.on{color:#facc15}
+.modal{position:fixed;inset:0;background:#000a;display:none;z-index:80;align-items:center;justify-content:center;padding:16px}.modal.show{display:flex}.box{background:#111827;border:1px solid #334155;border-radius:20px;max-width:560px;width:100%;max-height:90vh;overflow:auto;padding:20px}.row{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid #26304d}.row small{color:#94a3b8;display:block}
+footer{color:#94a3b8;text-align:center;padding:26px 16px;line-height:1.7}
+@media(max-width:640px){.player{grid-template-columns:1fr;text-align:center}.art{margin:auto}.controls{justify-content:center}.viz{justify-content:center}}
+.ic{width:18px;height:18px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}</style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-tv" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="m8 3 4 4 4-4"/></symbol>
+<symbol id="i-radio" viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="10" rx="2"/><circle cx="8" cy="15" r="2.5"/><path d="M14 14h4M14 17h4M5 10l11-6"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.8-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.4l6.1-.8z"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+<symbol id="i-vol" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
+<symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol>
+<symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/></symbol>
+</defs></svg>
+<header><div class="bar">
+<div class="logo"><svg class="ic" aria-hidden="true"><use href="#i-radio"></use></svg> Free <b>Live Radio</b></div><span class="live">● LIVE</span>
+<div class="searchwrap"><input id="q" placeholder="Search stations… e.g. Hindi, Bollywood, news, jazz" autocomplete="off"><div id="drop"></div></div>
+<select id="country" title="Choose country">
+<option value="IN"> India</option><option value="hindi"> Hindi Radio</option><option value="PK"> Pakistan</option><option value="BD"> Bangladesh</option><option value="NP"> Nepal</option><option value="AE"> UAE</option><option value="GB"> UK</option><option value="US"> USA</option><option value="world"> World Top</option><option value="soma"> SomaFM Music</option>
+</select>
+<select id="lang"><option value="all"> Language: All</option></select>
+<button class="btn" id="favBtn"><svg class="ic" aria-hidden="true"><use href="#i-star"></use></svg> Favorites</button>
+<a class="btn tv" href="https://bhatijidev.github.io/free-live-tv/"><svg class="ic" aria-hidden="true"><use href="#i-tv"></use></svg> Live TV</a>
+<button class="btn" id="setBtn"><svg class="ic" aria-hidden="true"><use href="#i-gear"></use></svg> Settings</button>
+<a class="btn dl" href="FreeLiveRadio.apk" download><svg class="ic" aria-hidden="true"><use href="#i-download"></use></svg> App Download</a>
+</div></header>
+<main>
+<section class="player" id="player">
+<img class="art" id="art" alt="Station logo">
+<div><h1 id="now">Select a station to play</h1><div id="meta">A station for your location will play automatically — different every time, never fixed.</div>
+<div class="viz"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="controls">
+<button class="cbtn" id="prev">⏮ Prev</button><button class="big" id="play">▶</button><button class="cbtn" id="next">Next ⏭</button>
+<button class="cbtn" id="favNow">★ Favorite</button><button class="cbtn" id="share"> Share</button>
+<label> <input type="range" id="vol" min="0" max="200" value="100"> <b id="volPct">100%</b></label>
+</div><p class="note" id="status">Loading stations…</p></div>
+</section>
+<div class="chips" id="chips"></div>
+<h2>★ For you — Best Suggestions</h2><div class="grid" id="suggest"></div>
+<h2 id="listTitle">Stations</h2><div class="grid" id="grid"></div>
+<p class="note" id="count"></p>
+</main>
+<div class="modal" id="modal"><div class="box">
+<h2><svg class="ic" aria-hidden="true"><use href="#i-gear"></use></svg> Settings — everything is here</h2>
+<div class="row"><div><b>Audio preset</b><small>Voice clear / Bass / Extra loud / Night</small></div><select id="preset"><option value="normal">Normal</option><option value="voice">Voice Clear</option><option value="bass">Bass Boost</option><option value="loud">Extra Loud</option><option value="night">Night</option></select></div>
+<div class="row"><div><b>Bass</b><small>Deep sound</small></div><input type="range" id="bass" min="-12" max="12" value="0"></div>
+<div class="row"><div><b>Treble</b><small>Bright sound</small></div><input type="range" id="treble" min="-12" max="12" value="0"></div>
+<div class="row"><div><b>Sleep timer</b><small>Stop after this long</small></div><select id="sleep"><option value="0">Off</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></select></div>
+<div class="row"><div><b>Sort</b><small>Popular first or by name</small></div><select id="sort"><option value="pop">Popular</option><option value="az">A–Z</option><option value="bitrate">Quality (bitrate)</option></select></div>
+<div class="row"><div><b>Auto-play random station</b><small>Location station on open</small></div><input type="checkbox" id="autoplay" checked></div>
+<p class="note">Settings save on this device; if none are saved, defaults are used. On some stations the audio enhancer may be blocked by the browser — if sound stops, tap Reset audio.</p>
+<button class="btn" id="resetAudio">Reset audio</button> <button class="btn" id="resetAll">Reset all settings</button>
+<button class="btn tv" id="closeModal" style="float:right">✕ Close</button>
+<p class="note"><b>Disclaimer:</b> Only public, free radio streams. We do not host, store or re-stream anything — audio comes directly from the station's server. Names/logos belong to their owners. Rights holders: contact the source (Radio Browser / station host) and open a GitHub issue here — we will remove it from the list.</p>
+</div></div>
+<footer> <a href="https://bhatijidev.github.io/free-live-tv/"><b>Watch Free Live TV</b></a> ·  <a href="FreeLiveRadio.apk" download><b>Download the Android App</b></a><br>
+Only public free streams · No hosting / re-streaming · Made in India</footer>
+<audio id="audio" crossorigin="anonymous"></audio>
+<script>
+const $=id=>document.getElementById(id),audio=$('audio');
+const DEF={country:'IN',lang:'all',vol:100,preset:'normal',bass:0,treble:0,sleep:0,sort:'pop',autoplay:true,cat:'All'};
+let S={...DEF};try{const x=JSON.parse(localStorage.getItem('flr_settings'));if(x&&typeof x==='object')S={...DEF,...x}}catch(e){}
+const save=()=>{try{localStorage.setItem('flr_settings',JSON.stringify(S))}catch(e){}};
+let stations=[],view=[],cur=null,cat=S.cat||'All',favOnly=false,sleepT=null;
+let favs=new Set();try{favs=new Set(JSON.parse(localStorage.getItem('flr_favs')||'[]'))}catch(e){}
+const saveFavs=()=>localStorage.setItem('flr_favs',JSON.stringify([...favs]));
+const SOMA=[['Groove Salad','https://ice1.somafm.com/groovesalad-128-mp3','ambient'],['Drone Zone','https://ice1.somafm.com/dronezone-128-mp3','ambient'],['Lush','https://ice1.somafm.com/lush-128-mp3','chill'],['Secret Agent','https://ice1.somafm.com/secretagent-128-mp3','lounge'],['Sonic Universe','https://ice1.somafm.com/sonicuniverse-128-mp3','jazz'],['Metal Detector','https://ice1.somafm.com/metal-128-mp3','metal'],['Boot Liquor','https://ice1.somafm.com/bootliquor-128-mp3','americana'],['Illinois Street Lounge','https://ice1.somafm.com/illstreet-128-mp3','lounge']].map(x=>({name:'SomaFM '+x[0],url:x[1],tags:x[2],country:'USA',language:'english',codec:'MP3',bitrate:128,favicon:'',uuid:x[1]}));
+function tzCountry(){const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';const m={'Asia/Kolkata':'IN','Asia/Calcutta':'IN','Asia/Karachi':'PK','Asia/Dhaka':'BD','Asia/Kathmandu':'NP','Asia/Dubai':'AE','Europe/London':'GB'};if(m[tz])return m[tz];if(tz.startsWith('America/'))return'US';return'IN'}
+async function fetchStations(src){
+ if(src==='soma')return SOMA;
+ const base='https://de1.api.radio-browser.info/json/stations/';
+ let url=src==='world'?base+'topclick/500?hidebroken=true':src==='hindi'?base+'bylanguageexact/hindi?order=clickcount&reverse=true&hidebroken=true&limit=500':base+'bycountrycodeexact/'+src+'?order=clickcount&reverse=true&hidebroken=true&limit=500';
+ const r=await fetch(url,{headers:{'User-Agent':'FreeLiveRadio/1.0'}});if(!r.ok)throw new Error(r.status);
+ const j=await r.json();
+ return j.filter(x=>x.url_resolved||x.url).map(x=>({name:(x.name||'Radio').trim(),url:x.url_resolved||x.url,tags:x.tags||'',country:x.country||'',language:(x.language||'').toLowerCase(),codec:x.codec||'',bitrate:x.bitrate||0,favicon:x.favicon||'',uuid:x.stationuuid,clicks:x.clickcount||0}));
+}
+function cats(){const c=new Map();stations.forEach(s=>(s.tags||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean).slice(0,3).forEach(t=>c.set(t,(c.get(t)||0)+1)));return[...c].sort((a,b)=>b[1]-a[1]).slice(0,14)}
+function buildChips(){$('chips').innerHTML=['All',...cats().map(x=>x[0])].map(c=>`<button class="chip ${c===cat?'on':''}" data-c="${c}">${c}</button>`).join('');document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{cat=b.dataset.c;S.cat=cat;save();buildChips();apply()})}
+function buildLangs(){const c=new Map();stations.forEach(s=>{if(s.language)c.set(s.language,(c.get(s.language)||0)+1)});const list=[...c].sort((a,b)=>b[1]-a[1]).slice(0,20);
+ $('lang').innerHTML='<option value="all"> Language: All</option>'+list.map(x=>`<option value="${x[0]}">${x[0]} (${x[1]})</option>`).join('');
+ $('lang').value=[...$('lang').options].some(o=>o.value===S.lang)?S.lang:'all';S.lang=$('lang').value}
+function card(s){const d=document.createElement('div');d.className='card';d.innerHTML=`<img loading="lazy" src="${s.favicon||''}" onerror="this.style.visibility='hidden'"><div><h3></h3><p>${s.country||''} ${s.language?'· '+s.language:''} ${s.bitrate?'· '+s.bitrate+' kbps':''}<br>${(s.tags||'').split(',').slice(0,3).join(' · ')}</p></div><button class="star ${favs.has(s.url)?'on':''}">★</button>`;
+ d.querySelector('h3').textContent=s.name;d.onclick=()=>play(s);d.querySelector('.star').onclick=e=>{e.stopPropagation();toggleFav(s);apply()};return d}
+function apply(){const q=$('q').value.trim().toLowerCase();
+ view=stations.filter(s=>(cat==='All'||(s.tags||'').toLowerCase().includes(cat))&&(S.lang==='all'||s.language===S.lang)&&(!favOnly||favs.has(s.url))&&(!q||(s.name+' '+s.tags+' '+s.country+' '+s.language).toLowerCase().includes(q)));
+ if(S.sort==='az')view.sort((a,b)=>a.name.localeCompare(b.name));else if(S.sort==='bitrate')view.sort((a,b)=>b.bitrate-a.bitrate);else view.sort((a,b)=>(b.clicks||0)-(a.clicks||0));
+ const g=$('grid');g.innerHTML='';view.slice(0,240).forEach(s=>g.appendChild(card(s)));
+ $('count').textContent=view.length+' stations found'+(view.length>240?' (showing the first 240, use search)':'');
+ const sug=[...stations].sort((a,b)=>((favs.has(b.url)?1e9:0)+(b.clicks||0))-((favs.has(a.url)?1e9:0)+(a.clicks||0))).slice(0,8);
+ const sg=$('suggest');sg.innerHTML='';sug.forEach(s=>sg.appendChild(card(s)))}
+function toggleFav(s){favs.has(s.url)?favs.delete(s.url):favs.add(s.url);saveFavs();syncFav()}
+function syncFav(){$('favNow').textContent=cur&&favs.has(cur.url)?'★ Favourited':'☆ Add to favourites'}
+let actx,gainNode,bassNode,trebleNode;
+function ensureAudio(){if(actx)return;try{actx=new(window.AudioContext||window.webkitAudioContext)();const src=actx.createMediaElementSource(audio);bassNode=actx.createBiquadFilter();bassNode.type='lowshelf';bassNode.frequency.value=200;trebleNode=actx.createBiquadFilter();trebleNode.type='highshelf';trebleNode.frequency.value=4000;gainNode=actx.createGain();src.connect(bassNode).connect(trebleNode).connect(gainNode).connect(actx.destination)}catch(e){}}
+function applyAudio(){audio.volume=Math.min(1,S.vol/100);$('vol').value=S.vol;$('volPct').textContent=S.vol+'%';
+ if(gainNode){gainNode.gain.value=Math.max(0,S.vol/100);bassNode.gain.value=S.bass;trebleNode.gain.value=S.treble}}
+function play(s){cur=s;$('now').textContent=s.name;$('meta').textContent=[s.country,s.language,s.codec,s.bitrate?s.bitrate+' kbps':''].filter(Boolean).join(' · ');
+ $('art').src=s.favicon||'';$('art').style.visibility=s.favicon?'visible':'hidden';syncFav();
+ audio.src=s.url;ensureAudio();if(actx&&actx.state==='suspended')actx.resume();applyAudio();
+ audio.play().then(()=>{$('status').textContent='▶ Playing — audio comes directly from the station.'}).catch(()=>{$('status').textContent='Tap ▶ for sound (the browser blocks autoplay).'});
+ if(s.uuid&&s.uuid.length>20)fetch('https://de1.api.radio-browser.info/json/url/'+s.uuid).catch(()=>{});
+ history.replaceState(null,'','#'+encodeURIComponent(s.name))}
+audio.onplaying=()=>{$('play').textContent='⏸';$('player').classList.add('playing')};
+audio.onpause=()=>{$('play').textContent='▶';$('player').classList.remove('playing')};
+audio.onerror=()=>{if(cur)$('status').textContent='This station is not playing right now — choose another, or tap Next.'};
+$('play').onclick=()=>{if(!cur&&view.length)return play(view[Math.floor(Math.random()*Math.min(view.length,30))]);audio.paused?audio.play():audio.pause()};
+function step(d){if(!view.length)return;let i=cur?view.indexOf(cur):-1;play(view[(i+d+view.length)%view.length])}
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('favNow').onclick=()=>{if(cur){toggleFav(cur);apply()}};
+$('share').onclick=async()=>{const u=location.href;try{await navigator.share({title:cur?cur.name:'Free Live Radio',url:u})}catch(e){await navigator.clipboard.writeText(u);$('status').textContent='Link copied.'}};
+$('vol').oninput=e=>{S.vol=+e.target.value;ensureAudio();applyAudio();save()};
+// Search dropdown — likhte hi naam, dabate hi play
+let sel=-1;
+function dropdown(){const q=$('q').value.trim().toLowerCase();const list=(q?stations.filter(s=>(s.name+' '+s.tags).toLowerCase().includes(q)):stations.slice(0,8)).slice(0,10);
+ const d=$('drop');if(!list.length){d.classList.remove('show');return}
+ d.innerHTML=list.map((s,i)=>`<div class="di ${i===sel?'sel':''}" data-i="${i}"><img src="${s.favicon||''}" onerror="this.style.visibility='hidden'"><div><b></b><small>${s.country||''} ${s.language?'· '+s.language:''}</small></div><span class="play">▶ Play</span></div>`).join('');
+ [...d.children].forEach((el,i)=>{el.querySelector('b').textContent=list[i].name;el.onclick=()=>{d.classList.remove('show');play(list[i])}});
+ d.classList.add('show');d._list=list}
+$('q').oninput=()=>{sel=-1;dropdown();apply()};
+$('q').onfocus=dropdown;
+document.addEventListener('click',e=>{if(!e.target.closest('.searchwrap'))$('drop').classList.remove('show')});
+$('q').onkeydown=e=>{const list=$('drop')._list||[];if(e.key==='ArrowDown'){sel=Math.min(sel+1,list.length-1);dropdown()}else if(e.key==='ArrowUp'){sel=Math.max(sel-1,0);dropdown()}else if(e.key==='Enter'&&list[Math.max(sel,0)]){$('drop').classList.remove('show');play(list[Math.max(sel,0)])}else if(e.key==='Escape')$('drop').classList.remove('show')};
+async function load(src,auto){$('status').textContent='Loading stations…';
+ try{stations=await fetchStations(src)}catch(e){stations=[];$('status').textContent='The list did not load — check your internet and refresh.'}
+ cat='All';buildChips();buildLangs();apply();
+ if(auto&&S.autoplay&&stations.length){const pool=stations.slice(0,40);play(pool[Math.floor(Math.random()*pool.length)]);$('status').textContent='Random station for your location — different every time, never fixed. Tap play for sound.'}}
+$('country').onchange=e=>{S.country=e.target.value;S.lang='all';save();load(S.country,false)};
+$('lang').onchange=e=>{S.lang=e.target.value;save();apply()};
+$('favBtn').onclick=()=>{favOnly=!favOnly;$('favBtn').classList.toggle('on',favOnly);apply()};
+// Settings popup
+$('setBtn').onclick=()=>$('modal').classList.add('show');
+$('closeModal').onclick=()=>$('modal').classList.remove('show');
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')$('modal').classList.remove('show')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('modal').classList.remove('show');if(e.target.tagName!=='INPUT'&&e.target.tagName!=='SELECT'){if(e.key===' '){e.preventDefault();$('play').click()}if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)}});
+$('preset').onchange=e=>{S.preset=e.target.value;const p={normal:[0,0,100],voice:[-2,6,120],bass:[10,0,110],loud:[4,4,180],night:[-4,-6,60]}[S.preset];[S.bass,S.treble,S.vol]=p;$('bass').value=S.bass;$('treble').value=S.treble;ensureAudio();applyAudio();save()};
+$('bass').oninput=e=>{S.bass=+e.target.value;ensureAudio();applyAudio();save()};
+$('treble').oninput=e=>{S.treble=+e.target.value;ensureAudio();applyAudio();save()};
+$('sort').onchange=e=>{S.sort=e.target.value;save();apply()};
+$('autoplay').onchange=e=>{S.autoplay=e.target.checked;save()};
+$('sleep').onchange=e=>{S.sleep=+e.target.value;save();clearTimeout(sleepT);if(S.sleep)sleepT=setTimeout(()=>audio.pause(),S.sleep*60000)};
+$('resetAudio').onclick=()=>{S.bass=0;S.treble=0;S.vol=100;S.preset='normal';$('bass').value=0;$('treble').value=0;$('preset').value='normal';applyAudio();save()};
+$('resetAll').onclick=()=>{S={...DEF};save();location.reload()};
+// init from saved / location
+if(!localStorage.getItem('flr_settings'))S.country=tzCountry();
+$('country').value=[...$('country').options].some(o=>o.value===S.country)?S.country:'IN';S.country=$('country').value;
+$('preset').value=S.preset;$('bass').value=S.bass;$('treble').value=S.treble;$('sort').value=S.sort;$('autoplay').checked=S.autoplay;$('sleep').value=String(S.sleep);applyAudio();
+load(S.country,true);
+</script></body></html>

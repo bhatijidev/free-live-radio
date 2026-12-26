@@ -1,0 +1,76 @@
+package in.freeliveradio.app;
+import android.app.*;import android.content.*;import android.graphics.*;import android.media.*;import android.media.audiofx.*;
+import android.net.Uri;import android.os.*;import android.text.*;import android.view.*;import android.widget.*;
+import org.json.*;import java.io.*;import java.net.*;import java.util.*;import java.util.concurrent.*;
+public class MainActivity extends Activity{
+ static class St{String name,url,tags,country,lang,codec,fav;int bitrate,clicks;}
+ List<St> all=new ArrayList<>(),view=new ArrayList<>();St cur;MediaPlayer mp;int vol=100;
+ TextView now,meta,status;Button playBtn,favBtn;EditText search;ListView list;ArrayAdapter<String> ad;SeekBar volBar;
+ SharedPreferences prefs;Set<String> favs;boolean favOnly=false;String country="IN",lang="all";
+ String[][] countries={{"IN"," India"},{"hindi"," Hindi Radio"},{"PK"," Pakistan"},{"BD"," Bangladesh"},{"NP"," Nepal"},{"AE"," UAE"},{"GB"," UK"},{"US"," USA"},{"world"," World Top"},{"soma"," SomaFM"}};
+ ExecutorService ex=Executors.newSingleThreadExecutor();Handler h=new Handler(Looper.getMainLooper());
+ int dp(int v){return (int)(v*getResources().getDisplayMetrics().density);}
+ TextView tv(String s,int sp,int col,boolean b){TextView t=new TextView(this);t.setText(s);t.setTextSize(sp);t.setTextColor(col);if(b)t.setTypeface(Typeface.DEFAULT_BOLD);return t;}
+ Button btn(String s){Button b=new Button(this);b.setText(s);b.setAllCaps(false);return b;}
+ protected void onCreate(Bundle b){super.onCreate(b);prefs=getSharedPreferences("flr",MODE_PRIVATE);
+  favs=new HashSet<>(prefs.getStringSet("favs",new HashSet<>()));vol=prefs.getInt("vol",100);country=prefs.getString("country",tzCountry());
+  ScrollView sv=new ScrollView(this);LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(dp(16),dp(16),dp(16),dp(16));root.setBackgroundColor(0xFF0B1020);sv.addView(root);
+  root.addView(tv(" Free Live Radio  ● LIVE",24,0xFFFFFFFF,true));
+  LinearLayout row=new LinearLayout(this);row.setOrientation(LinearLayout.HORIZONTAL);
+  Button tvb=btn(" Live TV");tvb.setOnClickListener(v->startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://bhatijidev.github.io/free-live-tv/"))));
+  Button set=btn("⚙ Settings");set.setOnClickListener(v->settings());
+  Button fav=btn("★ Favorites");fav.setOnClickListener(v->{favOnly=!favOnly;apply();});
+  row.addView(tvb);row.addView(fav);row.addView(set);root.addView(row);
+  search=new EditText(this);search.setHint("Search stations… Hindi, Bollywood, news");search.setTextColor(Color.WHITE);search.setHintTextColor(0xFF94A3B8);root.addView(search);
+  Spinner sp=new Spinner(this);List<String> names=new ArrayList<>();int sel=0;for(int i=0;i<countries.length;i++){names.add(countries[i][1]);if(countries[i][0].equals(country))sel=i;}
+  sp.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,names));sp.setSelection(sel);root.addView(sp);
+  sp.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){public void onItemSelected(AdapterView<?>p,View v,int i,long id){String c=countries[i][0];if(!c.equals(country)||all.isEmpty()){country=c;prefs.edit().putString("country",c).apply();load();}}public void onNothingSelected(AdapterView<?>p){}});
+  LinearLayout player=new LinearLayout(this);player.setOrientation(LinearLayout.VERTICAL);player.setPadding(dp(16),dp(16),dp(16),dp(16));player.setBackgroundColor(0xFF831843);
+  now=tv("Select a station to play",22,Color.WHITE,true);meta=tv("",14,0xFFFECDD3,false);status=tv("Loading…",14,0xFFE2E8F0,false);
+  player.addView(now);player.addView(meta);
+  LinearLayout ctr=new LinearLayout(this);ctr.setOrientation(LinearLayout.HORIZONTAL);ctr.setGravity(Gravity.CENTER);
+  Button prev=btn("⏮ Prev"),next=btn("Next ⏭");playBtn=btn("▶ Play");favBtn=btn("☆ Favorite");
+  prev.setOnClickListener(v->step(-1));next.setOnClickListener(v->step(1));playBtn.setOnClickListener(v->toggle());favBtn.setOnClickListener(v->{if(cur!=null){if(favs.contains(cur.url))favs.remove(cur.url);else favs.add(cur.url);prefs.edit().putStringSet("favs",favs).apply();syncFav();apply();}});
+  ctr.addView(prev);ctr.addView(playBtn);ctr.addView(next);ctr.addView(favBtn);player.addView(ctr);
+  player.addView(tv(" Volume (up to 200%)",14,Color.WHITE,false));
+  volBar=new SeekBar(this);volBar.setMax(200);volBar.setProgress(vol);player.addView(volBar);
+  volBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onProgressChanged(SeekBar s,int p,boolean u){vol=p;prefs.edit().putInt("vol",p).apply();applyVol();}public void onStartTrackingTouch(SeekBar s){}public void onStopTrackingTouch(SeekBar s){}});
+  player.addView(status);root.addView(player);
+  root.addView(tv("Stations — tap to play",18,Color.WHITE,true));
+  list=new ListView(this);list.setLayoutParams(new LinearLayout.LayoutParams(-1,dp(520)));ad=new ArrayAdapter<>(this,android.R.layout.simple_list_item_1,new ArrayList<>());list.setAdapter(ad);root.addView(list);
+  list.setOnItemClickListener((p,v,i,id)->{if(i<view.size())play(view.get(i));});
+  root.addView(tv("Only public free streams. We do not host or re-stream — audio comes directly from the station. Made in India",12,0xFF94A3B8,false));
+  setContentView(sv);
+  search.addTextChangedListener(new TextWatcher(){public void afterTextChanged(Editable e){apply();}public void beforeTextChanged(CharSequence s,int a,int b,int c){}public void onTextChanged(CharSequence s,int a,int b,int c){}});
+  load();
+ }
+ String tzCountry(){String tz=TimeZone.getDefault().getID();if(tz.equals("Asia/Karachi"))return"PK";if(tz.equals("Asia/Dhaka"))return"BD";if(tz.equals("Asia/Kathmandu"))return"NP";if(tz.equals("Asia/Dubai"))return"AE";if(tz.equals("Europe/London"))return"GB";if(tz.startsWith("America/"))return"US";return"IN";}
+ String http(String u)throws Exception{HttpURLConnection c=(HttpURLConnection)new URL(u).openConnection();c.setRequestProperty("User-Agent","FreeLiveRadio/1.0");c.setConnectTimeout(15000);c.setReadTimeout(20000);BufferedReader r=new BufferedReader(new InputStreamReader(c.getInputStream(),"UTF-8"));StringBuilder s=new StringBuilder();String l;while((l=r.readLine())!=null)s.append(l);return s.toString();}
+ void load(){status.setText("Loading stations…");ex.execute(()->{List<St> out=new ArrayList<>();
+  try{if(country.equals("soma")){String[][] sm={{"Groove Salad","groovesalad"},{"Drone Zone","dronezone"},{"Lush","lush"},{"Secret Agent","secretagent"},{"Sonic Universe","sonicuniverse"},{"Metal Detector","metal"}};for(String[] x:sm){St s=new St();s.name="SomaFM "+x[0];s.url="https://ice1.somafm.com/"+x[1]+"-128-mp3";s.country="USA";s.lang="english";s.tags="music";s.bitrate=128;out.add(s);}}
+  else{String base="https://de1.api.radio-browser.info/json/stations/";String u=country.equals("world")?base+"topclick/500?hidebroken=true":country.equals("hindi")?base+"bylanguageexact/hindi?order=clickcount&reverse=true&hidebroken=true&limit=500":base+"bycountrycodeexact/"+country+"?order=clickcount&reverse=true&hidebroken=true&limit=500";
+   JSONArray j=new JSONArray(http(u));for(int i=0;i<j.length();i++){JSONObject o=j.getJSONObject(i);St s=new St();s.name=o.optString("name").trim();s.url=o.optString("url_resolved",o.optString("url"));s.tags=o.optString("tags");s.country=o.optString("country");s.lang=o.optString("language");s.codec=o.optString("codec");s.bitrate=o.optInt("bitrate");s.clicks=o.optInt("clickcount");if(!s.url.isEmpty())out.add(s);}}
+  }catch(Exception e){}
+  h.post(()->{all=out;apply();status.setText(out.size()+" stations found. Tap to play.");
+   if(prefs.getBoolean("autoplay",true)&&cur==null&&!out.isEmpty())play(out.get(new Random().nextInt(Math.min(40,out.size()))));});});}
+ void apply(){String q=search==null?"":search.getText().toString().trim().toLowerCase();view=new ArrayList<>();
+  for(St s:all){if(favOnly&&!favs.contains(s.url))continue;if(!q.isEmpty()&&!(s.name+" "+s.tags+" "+s.country+" "+s.lang).toLowerCase().contains(q))continue;view.add(s);}
+  Collections.sort(view,(a,b)->b.clicks-a.clicks);List<String> rows=new ArrayList<>();
+  for(St s:view)rows.add((favs.contains(s.url)?"★ ":"")+" "+s.name+"\n"+s.country+(s.lang.isEmpty()?"":" · "+s.lang)+(s.bitrate>0?" · "+s.bitrate+" kbps":""));
+  ad.clear();ad.addAll(rows);ad.notifyDataSetChanged();}
+ void play(St s){cur=s;now.setText(s.name);meta.setText(s.country+" · "+s.lang+" · "+s.bitrate+" kbps");syncFav();status.setText("Loading…");
+  ex.execute(()->{try{if(mp!=null){mp.release();}mp=new MediaPlayer();mp.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());mp.setDataSource(s.url);mp.prepare();applyVol();mp.start();h.post(()->{playBtn.setText("⏸ Pause");status.setText("▶ Playing");});}
+  catch(Exception e){h.post(()->status.setText("This station is not playing right now — choose another."));}});}
+ void applyVol(){if(mp!=null){float v=Math.min(1f,vol/100f);mp.setVolume(v,v);try{LoudnessEnhancer le=new LoudnessEnhancer(mp.getAudioSessionId());le.setTargetGain(Math.max(0,(vol-100)*12));le.setEnabled(vol>100);}catch(Exception e){}}}
+ void toggle(){if(cur==null){if(!view.isEmpty())play(view.get(0));return;}if(mp==null){play(cur);return;}if(mp.isPlaying()){mp.pause();playBtn.setText("▶ Play");}else{mp.start();playBtn.setText("⏸ Pause");}}
+ void step(int d){if(view.isEmpty())return;int i=cur==null?-1:view.indexOf(cur);play(view.get((i+d+view.size())%view.size()));}
+ void syncFav(){favBtn.setText(cur!=null&&favs.contains(cur.url)?"★ Favourited":"☆ Add to favourites");}
+ void settings(){String[] items={"Audio: Normal","Audio: Voice Clear","Audio: Bass Boost","Audio: Extra Loud","Sleep 15 min","Sleep 30 min","Sleep Off","Auto-play random: "+(prefs.getBoolean("autoplay",true)?"ON":"OFF"),"Live TV"};
+  new AlertDialog.Builder(this).setTitle("⚙ Settings — everything is here").setItems(items,(d,w)->{
+   if(w<=3){vol=new int[]{100,120,110,180}[w];volBar.setProgress(vol);applyVol();}
+   else if(w==4||w==5){int m=w==4?15:30;h.postDelayed(()->{if(mp!=null&&mp.isPlaying())mp.pause();},m*60000L);Toast.makeText(this,"Sleep "+m+" min",Toast.LENGTH_SHORT).show();}
+   else if(w==7)prefs.edit().putBoolean("autoplay",!prefs.getBoolean("autoplay",true)).apply();
+   else if(w==8)startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://bhatijidev.github.io/free-live-tv/")));
+  }).setNegativeButton("✕ Close",null).show();}
+ protected void onDestroy(){if(mp!=null)mp.release();super.onDestroy();}
+}
