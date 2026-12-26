@@ -7,19 +7,20 @@ public class MainActivity extends Activity{
  List<St> all=new ArrayList<>(),view=new ArrayList<>();St cur;MediaPlayer mp;int vol=100;
  TextView now,meta,status;LinearLayout playerBox,rootBox;Button playBtn,favBtn;EditText search;ListView list;ArrayAdapter<String> ad;SeekBar volBar;
  SharedPreferences prefs;Set<String> favs;boolean favOnly=false;String country="IN",lang="all",stateSel="all",citySel="all";Spinner langSp,stateSp,citySp;List<String> langVals=new ArrayList<>(),stateVals=new ArrayList<>(),cityVals=new ArrayList<>();
- String[][] countries={{"IN"," India"},{"hindi"," Hindi Radio"},{"PK"," Pakistan"},{"BD"," Bangladesh"},{"NP"," Nepal"},{"AE"," UAE"},{"GB"," UK"},{"US"," USA"},{"world"," World Top"},{"soma"," SomaFM"}};
+ String[][] countries={{"IN","India"},{"hindi","Hindi Radio"},{"PK","Pakistan"},{"BD","Bangladesh"},{"NP","Nepal"},{"AE","UAE"},{"GB","UK"},{"US","USA"},{"world","World Top"},{"soma","SomaFM"}};
  ExecutorService ex=Executors.newSingleThreadExecutor();Handler h=new Handler(Looper.getMainLooper());
  int dp(int v){return (int)(v*getResources().getDisplayMetrics().density);}
  TextView tv(String s,int sp,int col,boolean b){TextView t=new TextView(this);t.setText(s);t.setTextSize(sp);t.setTextColor(col);if(b)t.setTypeface(Typeface.DEFAULT_BOLD);return t;}
  Button btn(String s){Button b=new Button(this);b.setText(s);b.setAllCaps(false);return b;}
+ void setIcon(TextView v,String name,int color){int id=getResources().getIdentifier("ic_"+name,"drawable",getPackageName());if(id==0)return;android.graphics.drawable.Drawable d=getDrawable(id);if(d==null)return;d=d.mutate();d.setTint(color);int s=dp(18);d.setBounds(0,0,s,s);v.setCompoundDrawables(d,null,null,null);v.setCompoundDrawablePadding(dp(6));}
  protected void onCreate(Bundle b){super.onCreate(b);prefs=getSharedPreferences("flr",MODE_PRIVATE);
   favs=new HashSet<>(prefs.getStringSet("favs",new HashSet<>()));vol=prefs.getInt("vol",100);country=prefs.getString("country",tzCountry());
   ScrollView sv=new ScrollView(this);LinearLayout root=new LinearLayout(this);rootBox=root;root.setOrientation(LinearLayout.VERTICAL);root.setPadding(dp(16),dp(16),dp(16),dp(16));root.setBackgroundColor(0xFF0B1020);sv.addView(root);
-  root.addView(tv(" Free Live Radio  ● LIVE",24,0xFFFFFFFF,true));
+  TextView title=tv("Free Live Radio  LIVE",24,0xFFFFFFFF,true);setIcon(title,"radio",0xFFFB7185);root.addView(title);
   LinearLayout row=new LinearLayout(this);row.setOrientation(LinearLayout.HORIZONTAL);
-  Button themeBtn=btn("Theme");themeBtn.setOnClickListener(v->{int th=(prefs.getInt("theme",0)+1)%7;prefs.edit().putInt("theme",th).apply();applyTheme(th);themeBtn.setText("Theme: "+themeName(th));});Button tvb=btn(" Live TV");tvb.setOnClickListener(v->startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://bhatijidev.github.io/free-live-tv/"))));
-  Button set=btn("⚙ Settings");set.setOnClickListener(v->settings());
-  Button fav=btn("★ Favorites");fav.setOnClickListener(v->{favOnly=!favOnly;apply();});
+  Button themeBtn=btn("Theme");themeBtn.setOnClickListener(v->{int th=(prefs.getInt("theme",0)+1)%7;prefs.edit().putInt("theme",th).apply();applyTheme(th);themeBtn.setText("Theme: "+themeName(th));});Button tvb=btn("Live TV");setIcon(tvb,"tv",Color.WHITE);tvb.setOnClickListener(v->startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://bhatijidev.github.io/free-live-tv/"))));
+  Button set=btn("Settings");setIcon(set,"gear",Color.WHITE);set.setOnClickListener(v->settings());
+  Button fav=btn("Favorites");setIcon(fav,"star",0xFFFACC15);fav.setOnClickListener(v->{favOnly=!favOnly;apply();});
   row.addView(tvb);row.addView(fav);row.addView(set);row.addView(themeBtn);root.addView(row);
   search=new EditText(this);search.setHint("Search stations… Hindi, Bollywood, news");search.setTextColor(Color.WHITE);search.setHintTextColor(0xFF94A3B8);root.addView(search);
   Spinner sp=new Spinner(this);List<String> names=new ArrayList<>();int sel=0;for(int i=0;i<countries.length;i++){names.add(countries[i][1]);if(countries[i][0].equals(country))sel=i;}
@@ -27,11 +28,11 @@ public class MainActivity extends Activity{
   langSp=new Spinner(this);stateSp=new Spinner(this);citySp=new Spinner(this);root.addView(langSp);root.addView(stateSp);root.addView(citySp);
   langSp.setOnItemSelectedListener(selListener(0));stateSp.setOnItemSelectedListener(selListener(1));citySp.setOnItemSelectedListener(selListener(2));
   sp.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){public void onItemSelected(AdapterView<?>p,View v,int i,long id){String c=countries[i][0];if(!c.equals(country)||all.isEmpty()){country=c;lang="all";stateSel="all";citySel="all";prefs.edit().putString("country",c).apply();load();}}public void onNothingSelected(AdapterView<?>p){}});
-  LinearLayout player=new LinearLayout(this);playerBox=player;player.setOrientation(LinearLayout.VERTICAL);player.setPadding(dp(16),dp(16),dp(16),dp(16));player.setBackgroundColor(0xFF6B3F22);TextView dial=tv("FM  87.5    92    96    100    104    108 MHz",13,0xFF451A03,true);dial.setBackgroundColor(0xFFFDE68A);dial.setPadding(dp(10),dp(10),dp(10),dp(10));dial.setGravity(Gravity.CENTER);player.addView(dial);TextView grill=tv("◉  SPEAKER  ◉",16,0xFFFFEDD5,true);grill.setGravity(Gravity.CENTER);player.addView(grill);
+  LinearLayout player=new LinearLayout(this);playerBox=player;player.setOrientation(LinearLayout.VERTICAL);player.setPadding(dp(16),dp(16),dp(16),dp(16));player.setBackgroundColor(0xFF6B3F22);TextView dial=tv("FM  87.5    92    96    100    104    108 MHz",13,0xFF451A03,true);dial.setBackgroundColor(0xFFFDE68A);dial.setPadding(dp(10),dp(10),dp(10),dp(10));dial.setGravity(Gravity.CENTER);player.addView(dial);TextView grill=tv("SPEAKER",16,0xFFFFEDD5,true);setIcon(grill,"vol",0xFFFFEDD5);grill.setGravity(Gravity.CENTER);player.addView(grill);
   now=tv("Select a station to play",22,0xFFFDE68A,true);now.setBackgroundColor(0xFF111827);now.setPadding(dp(10),dp(10),dp(10),dp(10));meta=tv("",14,0xFFFFEDD5,false);status=tv("Loading…",14,0xFFE2E8F0,false);
   player.addView(now);player.addView(meta);
   LinearLayout ctr=new LinearLayout(this);ctr.setOrientation(LinearLayout.HORIZONTAL);ctr.setGravity(Gravity.CENTER);
-  Button prev=btn("⏮ Prev"),next=btn("Next ⏭");playBtn=btn("▶ Play");favBtn=btn("☆ Favorite");
+  Button prev=btn("Prev"),next=btn("Next");setIcon(prev,"prev",Color.WHITE);setIcon(next,"next",Color.WHITE);playBtn=btn("Play");setIcon(playBtn,"play",Color.WHITE);favBtn=btn("Favorite");setIcon(favBtn,"star",0xFFFACC15);
   prev.setOnClickListener(v->step(-1));next.setOnClickListener(v->step(1));playBtn.setOnClickListener(v->toggle());favBtn.setOnClickListener(v->{if(cur!=null){if(favs.contains(cur.url))favs.remove(cur.url);else favs.add(cur.url);prefs.edit().putStringSet("favs",favs).apply();syncFav();apply();}});
   ctr.addView(prev);ctr.addView(playBtn);ctr.addView(next);ctr.addView(favBtn);player.addView(ctr);
   player.addView(tv("VOLUME knob — up to 200%",14,Color.WHITE,false));
@@ -67,21 +68,21 @@ public class MainActivity extends Activity{
  void apply(){String q=search==null?"":search.getText().toString().trim().toLowerCase();view=new ArrayList<>();
   for(St s:all){if(favOnly&&!favs.contains(s.url))continue;if(!lang.equals("all")&&!langsOf(s).contains(lang))continue;if(!stateSel.equals("all")&&!stateSel.equals(s.state))continue;if(!citySel.equals("all")&&!citySel.equals(s.city))continue;if(!q.isEmpty()&&!(s.name+" "+s.tags+" "+s.country+" "+s.lang).toLowerCase().contains(q))continue;view.add(s);}
   Collections.sort(view,(a,b)->b.clicks-a.clicks);List<String> rows=new ArrayList<>();
-  for(St s:view)rows.add((favs.contains(s.url)?"★ ":"")+" "+s.name+"\n"+(s.city.isEmpty()?"":s.city+", ")+(s.state.isEmpty()?"":s.state+" · ")+s.country+(s.lang.isEmpty()?"":" · "+s.lang)+(s.bitrate>0?" · "+s.bitrate+" kbps":""));
+  for(St s:view)rows.add((favs.contains(s.url)?"(Favourite) ":"")+s.name+"\n"+(s.city.isEmpty()?"":s.city+", ")+(s.state.isEmpty()?"":s.state+" · ")+s.country+(s.lang.isEmpty()?"":" · "+s.lang)+(s.bitrate>0?" · "+s.bitrate+" kbps":""));
   ad.clear();ad.addAll(rows);ad.notifyDataSetChanged();}
  void play(St s){cur=s;now.setText(s.name);meta.setText(s.country+" · "+s.lang+" · "+s.bitrate+" kbps");syncFav();status.setText("Loading…");
-  ex.execute(()->{try{if(mp!=null){mp.release();}mp=new MediaPlayer();mp.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());mp.setDataSource(s.url);mp.prepare();applyVol();mp.start();h.post(()->{playBtn.setText("⏸ Pause");status.setText("▶ Playing");});}
+  ex.execute(()->{try{if(mp!=null){mp.release();}mp=new MediaPlayer();mp.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());mp.setDataSource(s.url);mp.prepare();applyVol();mp.start();h.post(()->{playBtn.setText("Pause");setIcon(playBtn,"pause",Color.WHITE);status.setText("Playing");});}
   catch(Exception e){h.post(()->status.setText("This station is not playing right now — choose another."));}});}
  void applyVol(){if(mp!=null){float v=Math.min(1f,vol/100f);mp.setVolume(v,v);try{LoudnessEnhancer le=new LoudnessEnhancer(mp.getAudioSessionId());le.setTargetGain(Math.max(0,(vol-100)*12));le.setEnabled(vol>100);}catch(Exception e){}}}
- void toggle(){if(cur==null){if(!view.isEmpty())play(view.get(0));return;}if(mp==null){play(cur);return;}if(mp.isPlaying()){mp.pause();playBtn.setText("▶ Play");}else{mp.start();playBtn.setText("⏸ Pause");}}
+ void toggle(){if(cur==null){if(!view.isEmpty())play(view.get(0));return;}if(mp==null){play(cur);return;}if(mp.isPlaying()){mp.pause();playBtn.setText("Play");setIcon(playBtn,"play",Color.WHITE);}else{mp.start();playBtn.setText("Pause");setIcon(playBtn,"pause",Color.WHITE);}}
  void step(int d){if(view.isEmpty())return;int i=cur==null?-1:view.indexOf(cur);play(view.get((i+d+view.size())%view.size()));}
- void syncFav(){favBtn.setText(cur!=null&&favs.contains(cur.url)?"★ Favourited":"☆ Add to favourites");}
+ void syncFav(){favBtn.setText(cur!=null&&favs.contains(cur.url)?"Favourited":"Add to favourites");setIcon(favBtn,"star",0xFFFACC15);}
  void settings(){String[] items={"Audio: Normal","Audio: Voice Clear","Audio: Bass Boost","Audio: Extra Loud","Sleep 15 min","Sleep 30 min","Sleep Off","Auto-play random: "+(prefs.getBoolean("autoplay",true)?"ON":"OFF"),"Live TV"};
-  new AlertDialog.Builder(this).setTitle("⚙ Settings — everything is here").setItems(items,(d,w)->{
+  new AlertDialog.Builder(this).setTitle("Settings — everything is here").setItems(items,(d,w)->{
    if(w<=3){vol=new int[]{100,120,110,180}[w];volBar.setProgress(vol);applyVol();}
    else if(w==4||w==5){int m=w==4?15:30;h.postDelayed(()->{if(mp!=null&&mp.isPlaying())mp.pause();},m*60000L);Toast.makeText(this,"Sleep "+m+" min",Toast.LENGTH_SHORT).show();}
    else if(w==7)prefs.edit().putBoolean("autoplay",!prefs.getBoolean("autoplay",true)).apply();
    else if(w==8)startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://bhatijidev.github.io/free-live-tv/")));
-  }).setNegativeButton("✕ Close",null).show();}
+  }).setNegativeButton("Close",null).show();}
  protected void onDestroy(){if(mp!=null)mp.release();super.onDestroy();}
 }

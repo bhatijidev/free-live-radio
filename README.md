@@ -1,19 +1,19 @@
-# Free Live Radio 📻
+# Free Live Radio 
 
 Listen to **free live radio stations** from India and around the world — Hindi, Bollywood,
 news, music and more. No sign-up, no payment.
 
 - **Website:** https://bhatijidev.github.io/free-live-radio/
-- **Live TV:** https://bhatijidev.github.io/free-live-tv/ (📺 Live TV button in the header)
+- **Live TV:** https://bhatijidev.github.io/free-live-tv/ ( Live TV button in the header)
 - **Android app:** `FreeLiveRadio.apk` (build with `python3 build.py`)
 
 ## Features
 - India / Hindi / Pakistan / Bangladesh / Nepal / UAE / UK / USA / World Top + SomaFM music
 - Search with dropdown suggestions — tap and it plays directly
 - Country + language filter (only languages actually available, with counts)
-- Category chips, ⭐ Best Suggestions, ★ Favorites (saved on device)
+- Category chips,  Best Suggestions,  Favorites (saved on device)
 - Audio enhancer presets, volume up to 200%, bass/treble, sleep timer, share link
-- ⚙ Settings popup — all settings saved locally, defaults if nothing saved
+-  Settings popup — all settings saved locally, defaults if nothing saved
 - Auto-plays a random station for your location (timezone based, no permission) — dynamic, not fixed
 
 ## How it works / Copyright
@@ -24,4 +24,4 @@ All station names/logos belong to their owners. Rights holders who want a stream
 should raise it with Radio Browser / the stream host, and open a GitHub issue here so we
 remove it from the list too.
 
-Made with ❤️ from India
+Made in India
