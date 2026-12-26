@@ -25,14 +25,14 @@ public class MainActivity extends Activity{
   Spinner sp=new Spinner(this);List<String> names=new ArrayList<>();int sel=0;for(int i=0;i<countries.length;i++){names.add(countries[i][1]);if(countries[i][0].equals(country))sel=i;}
   sp.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,names));sp.setSelection(sel);root.addView(sp);
   sp.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){public void onItemSelected(AdapterView<?>p,View v,int i,long id){String c=countries[i][0];if(!c.equals(country)||all.isEmpty()){country=c;prefs.edit().putString("country",c).apply();load();}}public void onNothingSelected(AdapterView<?>p){}});
-  LinearLayout player=new LinearLayout(this);player.setOrientation(LinearLayout.VERTICAL);player.setPadding(dp(16),dp(16),dp(16),dp(16));player.setBackgroundColor(0xFF831843);
-  now=tv("Select a station to play",22,Color.WHITE,true);meta=tv("",14,0xFFFECDD3,false);status=tv("Loading…",14,0xFFE2E8F0,false);
+  LinearLayout player=new LinearLayout(this);player.setOrientation(LinearLayout.VERTICAL);player.setPadding(dp(16),dp(16),dp(16),dp(16));player.setBackgroundColor(0xFF6B3F22);TextView dial=tv("FM  87.5    92    96    100    104    108 MHz",13,0xFF451A03,true);dial.setBackgroundColor(0xFFFDE68A);dial.setPadding(dp(10),dp(10),dp(10),dp(10));dial.setGravity(Gravity.CENTER);player.addView(dial);TextView grill=tv("◉  SPEAKER  ◉",16,0xFFFFEDD5,true);grill.setGravity(Gravity.CENTER);player.addView(grill);
+  now=tv("Select a station to play",22,0xFFFDE68A,true);now.setBackgroundColor(0xFF111827);now.setPadding(dp(10),dp(10),dp(10),dp(10));meta=tv("",14,0xFFFFEDD5,false);status=tv("Loading…",14,0xFFE2E8F0,false);
   player.addView(now);player.addView(meta);
   LinearLayout ctr=new LinearLayout(this);ctr.setOrientation(LinearLayout.HORIZONTAL);ctr.setGravity(Gravity.CENTER);
   Button prev=btn("⏮ Prev"),next=btn("Next ⏭");playBtn=btn("▶ Play");favBtn=btn("☆ Favorite");
   prev.setOnClickListener(v->step(-1));next.setOnClickListener(v->step(1));playBtn.setOnClickListener(v->toggle());favBtn.setOnClickListener(v->{if(cur!=null){if(favs.contains(cur.url))favs.remove(cur.url);else favs.add(cur.url);prefs.edit().putStringSet("favs",favs).apply();syncFav();apply();}});
   ctr.addView(prev);ctr.addView(playBtn);ctr.addView(next);ctr.addView(favBtn);player.addView(ctr);
-  player.addView(tv(" Volume (up to 200%)",14,Color.WHITE,false));
+  player.addView(tv("VOLUME knob — up to 200%",14,Color.WHITE,false));
   volBar=new SeekBar(this);volBar.setMax(200);volBar.setProgress(vol);player.addView(volBar);
   volBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onProgressChanged(SeekBar s,int p,boolean u){vol=p;prefs.edit().putInt("vol",p).apply();applyVol();}public void onStartTrackingTouch(SeekBar s){}public void onStopTrackingTouch(SeekBar s){}});
   player.addView(status);root.addView(player);

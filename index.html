@@ -24,6 +24,24 @@ input[type=range]{accent-color:#fb7185}.note{color:#cbd5e1;font-size:14px}
 .card{background:#111827;border:1px solid #26304d;border-radius:18px;padding:14px;display:flex;gap:12px;cursor:pointer;content-visibility:auto;contain-intrinsic-size:92px}.card:hover{border-color:#fb7185;transform:translateY(-1px)}.card img{width:58px;height:58px;border-radius:14px;object-fit:cover;background:#1f2937}.card h3{margin:0 0 4px;font-size:16px}.card p{margin:0;color:#94a3b8;font-size:13px}.star{margin-left:auto;background:none;border:0;color:#64748b;font-size:22px;cursor:pointer}.star.on{color:#facc15}
 .modal{position:fixed;inset:0;background:#000a;display:none;z-index:80;align-items:center;justify-content:center;padding:16px}.modal.show{display:flex}.box{background:#111827;border:1px solid #334155;border-radius:20px;max-width:560px;width:100%;max-height:90vh;overflow:auto;padding:20px}.row{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid #26304d}.row small{color:#94a3b8;display:block}
 footer{color:#94a3b8;text-align:center;padding:26px 16px;line-height:1.7}
+
+.radio{background:linear-gradient(160deg,#8a5a33,#6b3f22 55%,#4e2c16);border:3px solid #2d1a0c;border-radius:28px;padding:18px 22px 22px;box-shadow:0 24px 60px #000a,inset 0 2px 0 #ffffff55;position:relative}
+.antenna{position:absolute;top:-64px;right:60px;width:4px;height:80px;background:linear-gradient(#e5e7eb,#6b7280);transform:rotate(28deg);transform-origin:bottom;border-radius:4px}
+.antenna:before{content:"";position:absolute;top:-10px;left:-5px;width:14px;height:14px;border-radius:50%;background:#d1d5db}
+.dial{background:linear-gradient(#fff7d6,#fde68a);color:#451a03;border-radius:14px;padding:12px 16px 8px;border:2px solid #92400e;box-shadow:inset 0 0 24px #b4530955;margin-bottom:16px}
+.dial .freq{display:flex;justify-content:space-between;font-weight:900;font-size:13px}
+.scale{position:relative;height:34px;margin-top:4px;background:repeating-linear-gradient(90deg,#92400e 0 2px,transparent 2px 26px);background-size:100% 16px;background-repeat:no-repeat;border-bottom:3px solid #92400e}
+.needle{position:absolute;top:-4px;bottom:0;width:4px;background:#dc2626;border-radius:4px;left:30%;transition:left .8s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 8px #dc2626}
+.dial .band{display:flex;justify-content:space-between;font-size:11px;font-weight:800;letter-spacing:2px}
+.rbody{display:grid;grid-template-columns:190px 1fr 120px;gap:20px;align-items:center}
+.grill{width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,#1f130a 0 18%,transparent 19%),repeating-radial-gradient(circle,#00000088 0 3px,#7c4a24 3px 7px);border:8px solid #2d1a0c;box-shadow:inset 0 0 40px #000}
+.knobs{display:flex;flex-direction:column;gap:16px;align-items:center}
+.knob{width:84px;height:84px;border-radius:50%;border:4px solid #2d1a0c;background:conic-gradient(from 210deg,#f5deb3,#b45309,#f5deb3,#92400e,#f5deb3);cursor:pointer;position:relative;box-shadow:0 8px 18px #0009}
+.knob:after{content:"";position:absolute;left:50%;top:6px;width:5px;height:24px;background:#451a03;border-radius:4px;transform:translateX(-50%)}
+.knoblab{color:#ffedd5;font-size:12px;font-weight:900;letter-spacing:2px;text-align:center}
+.lcd{background:#111827;color:#fde68a;border-radius:12px;padding:12px 14px;border:2px solid #000;box-shadow:inset 0 0 18px #000}
+.lcd h1{color:#fde68a;font-family:ui-monospace,monospace}
+@media(max-width:760px){.rbody{grid-template-columns:1fr}.grill{margin:auto}.knobs{flex-direction:row;justify-content:center}}
 @media(max-width:640px){.player{grid-template-columns:1fr;text-align:center}.art{margin:auto}.controls{justify-content:center}.viz{justify-content:center}}
 .ic{width:18px;height:18px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}</style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-tv" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="m8 3 4 4 4-4"/></symbol>
@@ -54,16 +72,23 @@ footer{color:#94a3b8;text-align:center;padding:26px 16px;line-height:1.7}
 <a class="btn dl" href="FreeLiveRadio.apk" download><svg class="ic" aria-hidden="true"><use href="#i-download"></use></svg> App Download</a>
 </div></header>
 <main>
-<section class="player" id="player">
-<img class="art" id="art" alt="Station logo">
-<div><h1 id="now">Select a station to play</h1><div id="meta">A station for your location will play automatically — different every time, never fixed.</div>
+<section class="player radio" id="player"><div class="antenna"></div>
+<div class="dial"><div class="freq"><span>FM</span><span id="freqVal">98.3 MHz</span><span>STEREO</span></div>
+<div class="scale"><div class="needle" id="needle"></div></div>
+<div class="freq"><span>87.5</span><span>92</span><span>96</span><span>100</span><span>104</span><span>108</span></div>
+<div class="band"><span>FM</span><span>MW</span><span>SW</span><span>FREE LIVE RADIO</span></div></div>
+<div class="rbody"><div class="grill" aria-hidden="true"></div>
+<div><div class="lcd"><h1 id="now">Select a station to play</h1><div id="meta">A station for your location will play automatically — different every time, never fixed.</div></div>
+<img class="art" id="art" alt="Station logo" style="display:none">
 <div class="viz"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <div class="controls">
-<button class="cbtn" id="prev">⏮ Prev</button><button class="big" id="play">▶</button><button class="cbtn" id="next">Next ⏭</button>
-<button class="cbtn" id="favNow">★ Favorite</button><button class="cbtn" id="share"> Share</button>
-<label> <input type="range" id="vol" min="0" max="200" value="100"> <b id="volPct">100%</b></label>
+<button class="cbtn" id="prev">Prev</button><button class="big" id="play">▶</button><button class="cbtn" id="next">Next</button>
+<button class="cbtn" id="favNow">★ Favorite</button><button class="cbtn" id="share">Share</button>
+<label>Volume <input type="range" id="vol" min="0" max="200" value="100"> <b id="volPct">100%</b></label>
 </div><p class="note" id="status">Loading stations…</p></div>
-</section>
+<div class="knobs"><div><button class="knob" id="tuneKnob" title="Tuning — click for next station"></button><div class="knoblab">TUNING</div></div>
+<div><button class="knob" id="volKnob" title="Volume — click to raise, right-click to lower"></button><div class="knoblab">VOLUME</div></div></div>
+</div></section>
 <div class="chips" id="chips"></div>
 <h2>★ For you — Best Suggestions</h2><div class="grid" id="suggest"></div>
 <h2 id="listTitle">Stations</h2><div class="grid" id="grid"></div>
@@ -123,7 +148,7 @@ let actx,gainNode,bassNode,trebleNode;
 function ensureAudio(){if(actx)return;try{actx=new(window.AudioContext||window.webkitAudioContext)();const src=actx.createMediaElementSource(audio);bassNode=actx.createBiquadFilter();bassNode.type='lowshelf';bassNode.frequency.value=200;trebleNode=actx.createBiquadFilter();trebleNode.type='highshelf';trebleNode.frequency.value=4000;gainNode=actx.createGain();src.connect(bassNode).connect(trebleNode).connect(gainNode).connect(actx.destination)}catch(e){}}
 function applyAudio(){audio.volume=Math.min(1,S.vol/100);$('vol').value=S.vol;$('volPct').textContent=S.vol+'%';
  if(gainNode){gainNode.gain.value=Math.max(0,S.vol/100);bassNode.gain.value=S.bass;trebleNode.gain.value=S.treble}}
-function play(s){cur=s;$('now').textContent=s.name;$('meta').textContent=[s.country,s.language,s.codec,s.bitrate?s.bitrate+' kbps':''].filter(Boolean).join(' · ');
+function freqOf(s){let h=0;for(const c of s.name)h=(h*31+c.charCodeAt(0))%1000;return 87.5+h/1000*20.5}function play(s){cur=s;const f=freqOf(s);$('freqVal').textContent=f.toFixed(1)+' MHz';$('needle').style.left=((f-87.5)/20.5*100)+'%';$('tuneKnob').style.transform='rotate('+((f-87.5)/20.5*270-135)+'deg)';$('now').textContent=s.name;$('meta').textContent=[s.country,s.language,s.codec,s.bitrate?s.bitrate+' kbps':''].filter(Boolean).join(' · ');
  $('art').src=s.favicon||'';$('art').style.visibility=s.favicon?'visible':'hidden';syncFav();
  audio.src=s.url;ensureAudio();if(actx&&actx.state==='suspended')actx.resume();applyAudio();
  audio.play().then(()=>{$('status').textContent='▶ Playing — audio comes directly from the station.'}).catch(()=>{$('status').textContent='Tap ▶ for sound (the browser blocks autoplay).'});
@@ -169,6 +194,7 @@ $('autoplay').onchange=e=>{S.autoplay=e.target.checked;save()};
 $('sleep').onchange=e=>{S.sleep=+e.target.value;save();clearTimeout(sleepT);if(S.sleep)sleepT=setTimeout(()=>audio.pause(),S.sleep*60000)};
 $('resetAudio').onclick=()=>{S.bass=0;S.treble=0;S.vol=100;S.preset='normal';$('bass').value=0;$('treble').value=0;$('preset').value='normal';applyAudio();save()};
 $('resetAll').onclick=()=>{S={...DEF};save();location.reload()};
+$('tuneKnob').onclick=()=>step(1);$('volKnob').onclick=()=>{S.vol=Math.min(200,S.vol+10);ensureAudio();applyAudio();save()};$('volKnob').oncontextmenu=e=>{e.preventDefault();S.vol=Math.max(0,S.vol-10);ensureAudio();applyAudio();save()};
 // init from saved / location
 if(!localStorage.getItem('flr_settings'))S.country=tzCountry();
 $('country').value=[...$('country').options].some(o=>o.value===S.country)?S.country:'IN';S.country=$('country').value;
