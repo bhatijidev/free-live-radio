@@ -8,7 +8,7 @@ public class MainActivity extends Activity{
  TextView now,meta,status;LinearLayout playerBox,rootBox;Button playBtn,favBtn;EditText search;ListView list;ArrayAdapter<String> ad;SeekBar volBar;
  SharedPreferences prefs;Set<String> favs;boolean favOnly=false;String country="IN",lang="all",stateSel="all",citySel="all";Spinner langSp,stateSp,citySp;List<String> langVals=new ArrayList<>(),stateVals=new ArrayList<>(),cityVals=new ArrayList<>();
  String[][] countries={{"IN","India"},{"hindi","Hindi Radio"},{"PK","Pakistan"},{"BD","Bangladesh"},{"NP","Nepal"},{"AE","UAE"},{"GB","UK"},{"US","USA"},{"world","World Top"},{"soma","SomaFM"}};
- ExecutorService ex=Executors.newSingleThreadExecutor();Handler h=new Handler(Looper.getMainLooper());
+ ExecutorService ex=Executors.newSingleThreadExecutor();Handler h=new Handler(Looper.getMainLooper());Runnable searchRun=()->apply();
  int dp(int v){return (int)(v*getResources().getDisplayMetrics().density);}
  TextView tv(String s,int sp,int col,boolean b){TextView t=new TextView(this);t.setText(s);t.setTextSize(sp);t.setTextColor(col);if(b)t.setTypeface(Typeface.DEFAULT_BOLD);return t;}
  Button btn(String s){Button b=new Button(this);b.setText(s);b.setAllCaps(false);b.setTextSize(13);b.setMinWidth(0);b.setMinimumWidth(0);b.setSingleLine(true);b.setPadding(dp(6),0,dp(6),0);return b;}
@@ -48,7 +48,7 @@ public class MainActivity extends Activity{
   frame.addView(sv,new FrameLayout.LayoutParams(-1,-1));
   frame.addView(makeSplash(),new FrameLayout.LayoutParams(-1,-1));
   setContentView(frame);applyTheme(prefs.getInt("theme",0));
-  search.addTextChangedListener(new TextWatcher(){public void afterTextChanged(Editable e){apply();}public void beforeTextChanged(CharSequence s,int a,int b,int c){}public void onTextChanged(CharSequence s,int a,int b,int c){}});
+  search.addTextChangedListener(new TextWatcher(){public void afterTextChanged(Editable e){h.removeCallbacks(searchRun);h.postDelayed(searchRun,140);}public void beforeTextChanged(CharSequence s,int a,int b,int c){}public void onTextChanged(CharSequence s,int a,int b,int c){}});
   load();
  }
 
@@ -107,12 +107,13 @@ public class MainActivity extends Activity{
  void apply(){String q=search==null?"":search.getText().toString().trim().toLowerCase();view=new ArrayList<>();
   for(St s:all){if(favOnly&&!favs.contains(s.url))continue;if(!lang.equals("all")&&!langsOf(s).contains(lang))continue;if(!stateSel.equals("all")&&!stateSel.equals(s.state))continue;if(!citySel.equals("all")&&!citySel.equals(s.city))continue;if(!q.isEmpty()&&!(s.name+" "+s.tags+" "+s.country+" "+s.lang).toLowerCase().contains(q))continue;view.add(s);}
   Collections.sort(view,(a,b)->b.clicks-a.clicks);List<String> rows=new ArrayList<>();
-  for(St s:view)rows.add((favs.contains(s.url)?"(Favourite) ":"")+s.name+"\n"+(s.city.isEmpty()?"":s.city+", ")+(s.state.isEmpty()?"":s.state+" · ")+s.country+(s.lang.isEmpty()?"":" · "+s.lang)+(s.bitrate>0?" · "+s.bitrate+" kbps":""));
+  for(St s:view.subList(0,Math.min(300,view.size())))rows.add((favs.contains(s.url)?"(Favourite) ":"")+s.name+"\n"+(s.city.isEmpty()?"":s.city+", ")+(s.state.isEmpty()?"":s.state+" · ")+s.country+(s.lang.isEmpty()?"":" · "+s.lang)+(s.bitrate>0?" · "+s.bitrate+" kbps":""));
   ad.clear();ad.addAll(rows);ad.notifyDataSetChanged();}
  void play(St s){cur=s;now.setText(s.name);meta.setText(s.country+" · "+s.lang+" · "+s.bitrate+" kbps");syncFav();status.setText("Loading…");
-  ex.execute(()->{try{if(mp!=null){mp.release();}mp=new MediaPlayer();mp.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());mp.setDataSource(s.url);mp.prepare();applyVol();mp.start();h.post(()->{playBtn.setText("Pause");setIcon(playBtn,"pause",Color.WHITE);status.setText("Playing");});}
+  ex.execute(()->{try{if(loud!=null){loud.release();loud=null;}if(mp!=null){mp.release();}mp=new MediaPlayer();mp.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());mp.setDataSource(s.url);mp.prepare();applyVol();mp.start();h.post(()->{playBtn.setText("Pause");setIcon(playBtn,"pause",Color.WHITE);status.setText("Playing");});}
   catch(Exception e){h.post(()->status.setText("This station is not playing right now — choose another."));}});}
- void applyVol(){if(mp!=null){float v=Math.min(1f,vol/100f);mp.setVolume(v,v);try{LoudnessEnhancer le=new LoudnessEnhancer(mp.getAudioSessionId());le.setTargetGain(Math.max(0,(vol-100)*12));le.setEnabled(vol>100);}catch(Exception e){}}}
+ LoudnessEnhancer loud;
+ void applyVol(){if(mp!=null){float v=Math.min(1f,vol/100f);mp.setVolume(v,v);try{if(vol>100){if(loud==null)loud=new LoudnessEnhancer(mp.getAudioSessionId());loud.setTargetGain((vol-100)*12);loud.setEnabled(true);}else if(loud!=null)loud.setEnabled(false);}catch(Exception e){}}}
  void toggle(){if(cur==null){if(!view.isEmpty())play(view.get(0));return;}if(mp==null){play(cur);return;}if(mp.isPlaying()){mp.pause();playBtn.setText("Play");setIcon(playBtn,"play",Color.WHITE);}else{mp.start();playBtn.setText("Pause");setIcon(playBtn,"pause",Color.WHITE);}}
  void step(int d){if(view.isEmpty())return;int i=cur==null?-1:view.indexOf(cur);play(view.get((i+d+view.size())%view.size()));}
  void syncFav(){favBtn.setText(cur!=null&&favs.contains(cur.url)?"Saved":"Fav");setIcon(favBtn,"star",0xFFFACC15);}
@@ -135,5 +136,5 @@ public class MainActivity extends Activity{
   super.onPictureInPictureModeChanged(inPip,c);
   if(rootBox!=null)for(int i=0;i<rootBox.getChildCount();i++){
    View v=rootBox.getChildAt(i);v.setVisibility(inPip&&v!=playerBox?View.GONE:View.VISIBLE);}}
- protected void onDestroy(){if(mp!=null)mp.release();super.onDestroy();}
+ protected void onDestroy(){if(loud!=null)loud.release();if(mp!=null)mp.release();super.onDestroy();}
 }

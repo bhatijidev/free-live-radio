@@ -2,7 +2,7 @@
 <title>Free Live Radio — India & World Radio Stations</title><meta name="description" content="Listen to free live radio stations from India and around the world. No sign-up.">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b1020;color:#eef2ff}
-a{color:#7dd3fc}header{position:sticky;top:0;z-index:50;background:rgba(11,16,32,.94);backdrop-filter:blur(10px);border-bottom:1px solid #26304d}
+a{color:#7dd3fc}header{position:sticky;top:0;z-index:50;background:rgba(11,16,32,.97);border-bottom:1px solid #26304d}
 .bar{max-width:1240px;margin:auto;padding:12px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .logo{font-size:24px;font-weight:900;white-space:nowrap}.logo b{color:#fb7185}.live{background:#e11d48;color:#fff;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:800}
 .searchwrap{position:relative;flex:1;min-width:220px}input,select,button{font:inherit}
@@ -15,7 +15,7 @@ main{max-width:1240px;margin:auto;padding:18px 16px 40px}
 .player{background:linear-gradient(135deg,#1e1b4b,#831843 60%,#7c2d12);border:1px solid #ffffff22;border-radius:24px;padding:22px;display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:center;box-shadow:0 24px 60px #0008}
 .art{width:150px;height:150px;border-radius:22px;object-fit:cover;background:#111827;border:1px solid #fff3}
 h1{margin:0 0 6px;font-size:clamp(24px,4vw,40px)}#meta{color:#fecdd3}.viz{display:flex;gap:4px;align-items:flex-end;height:42px;margin:14px 0}.viz i{width:7px;background:linear-gradient(#fda4af,#fb7185);border-radius:99px;height:12px}
-.playing .viz i{animation:b 0.9s ease-in-out infinite alternate}.viz i:nth-child(3n){animation-delay:.2s}.viz i:nth-child(4n){animation-delay:.4s}@keyframes b{from{height:8px}to{height:42px}}
+.playing .viz i{animation:b 1.4s ease-in-out infinite alternate;transform-origin:bottom}body.hidden .viz i{animation-play-state:paused}.viz i:nth-child(3n){animation-delay:.2s}.viz i:nth-child(4n){animation-delay:.4s}@keyframes b{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
 .controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.big{width:64px;height:64px;border-radius:50%;border:0;background:#fff;color:#be123c;font-size:26px;cursor:pointer;font-weight:900}
 .cbtn{padding:11px 14px;border-radius:999px;border:1px solid #ffffff44;background:#ffffff18;color:#fff;cursor:pointer;font-weight:800}
 input[type=range]{accent-color:#fb7185}.note{color:#cbd5e1;font-size:14px}
@@ -152,6 +152,7 @@ header{position:relative;z-index:200;overflow:visible}
 .searchwrap{position:relative;z-index:210}
 #drop{z-index:999;width:min(92vw,430px);right:auto;left:0;max-height:min(64dvh,440px)}
 @media(max-width:640px){header{position:relative;z-index:200}#drop{width:calc(100vw - 16px);left:0;top:42px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-tv" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="m8 3 4 4 4-4"/></symbol>
 <symbol id="i-radio" viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="10" rx="2"/><circle cx="8" cy="15" r="2.5"/><path d="M14 14h4M14 17h4M5 10l11-6"/></symbol>
@@ -255,7 +256,7 @@ function langsOf(s){return (s.language||'').split(/[,\/]/).map(x=>x.trim().toLow
 async function fetchStations(src){
  if(src==='soma')return SOMA;
  const base='https://de1.api.radio-browser.info/json/stations/';
- let url=src==='world'?base+'topclick/500?hidebroken=true':src==='hindi'?base+'bylanguageexact/hindi?order=clickcount&reverse=true&hidebroken=true&limit=1000':base+'bycountrycodeexact/'+src+'?order=clickcount&reverse=true&hidebroken=true&limit=1000';
+ let url=src==='world'?base+'topclick/500?hidebroken=true':src==='hindi'?base+'bylanguageexact/hindi?order=clickcount&reverse=true&hidebroken=true&limit=1000':base+'bycountrycodeexact/'+src+'?order=clickcount&reverse=true&hidebroken=true&limit=500';
  const r=await fetch(url,{headers:{'User-Agent':'FreeLiveRadio/1.0'}});if(!r.ok)throw new Error(r.status);
  const j=await r.json();
  return j.filter(x=>x.url_resolved||x.url).map(x=>({name:(x.name||'Radio').trim(),url:x.url_resolved||x.url,tags:x.tags||'',country:x.country||'',language:(x.language||'').toLowerCase(),codec:x.codec||'',bitrate:x.bitrate||0,favicon:x.favicon||'',uuid:x.stationuuid,clicks:x.clickcount||0,...placeOf(x)}));
@@ -266,14 +267,14 @@ function buildLangs(){const c=new Map();stations.forEach(s=>langsOf(s).forEach(l
  $('lang').innerHTML='<option value="all"> Lang: All</option>'+list.map(x=>`<option value="${x[0]}">${x[0]} (${x[1]})</option>`).join('');
  $('lang').value=[...$('lang').options].some(o=>o.value===S.lang)?S.lang:'all';S.lang=$('lang').value}
 function buildPlaces(){const fill=(id,key,label,cur)=>{const c=new Map();stations.forEach(s=>{if(s[key])c.set(s[key],(c.get(s[key])||0)+1)});const list=[...c].sort((a,b)=>b[1]-a[1]);$(id).innerHTML=`<option value="all">${label}: All</option>`+list.map(x=>`<option value="${x[0]}">${x[0]} (${x[1]})</option>`).join('');$(id).value=list.some(x=>x[0]===cur)?cur:'all';return $(id).value};S.state=fill('stateSel','state','State',S.state);S.city=fill('citySel','city','City',S.city)}
-function card(s){const d=document.createElement('div');d.className='card';d.innerHTML=`<img loading="lazy" src="${s.favicon||''}" onerror="this.style.visibility='hidden'"><div><h3></h3><p>${s.city?s.city+', ':''}${s.state?s.state+' · ':''}${s.country||''} ${s.language?'· '+s.language:''} ${s.bitrate?'· '+s.bitrate+' kbps':''}<br>${(s.tags||'').split(',').slice(0,3).join(' · ')}</p></div><button class="star ${favs.has(s.url)?'on':''}" aria-label="Favorite"><svg class="ic" aria-hidden="true"><use href="#i-star"></use></svg></button>`;
+function card(s){const d=document.createElement('div');d.className='card';d.innerHTML=`<img loading="lazy" decoding="async" src="${s.favicon||''}" onerror="this.style.visibility='hidden'"><div><h3></h3><p>${s.city?s.city+', ':''}${s.state?s.state+' · ':''}${s.country||''} ${s.language?'· '+s.language:''} ${s.bitrate?'· '+s.bitrate+' kbps':''}<br>${(s.tags||'').split(',').slice(0,3).join(' · ')}</p></div><button class="star ${favs.has(s.url)?'on':''}" aria-label="Favorite"><svg class="ic" aria-hidden="true"><use href="#i-star"></use></svg></button>`;
  d.querySelector('h3').textContent=s.name;d.onclick=()=>play(s);d.querySelector('.star').onclick=e=>{e.stopPropagation();toggleFav(s);apply()};return d}
 function apply(){const q=$('q').value.trim().toLowerCase();
  if(q.length>=2)ensureGlobal(q);
  view=searchPoolR(q).filter(s=>(q||cat==='All'||(s.tags||'').toLowerCase().includes(cat))&&(q||S.lang==='all'||langsOf(s).includes(S.lang))&&(q||S.state==='all'||s.state===S.state)&&(q||S.city==='all'||s.city===S.city)&&(!favOnly||favs.has(s.url))&&(!q||(s.name+' '+s.tags+' '+s.country+' '+s.language).toLowerCase().includes(q)));
  if(S.sort==='az')view.sort((a,b)=>a.name.localeCompare(b.name));else if(S.sort==='bitrate')view.sort((a,b)=>b.bitrate-a.bitrate);else view.sort((a,b)=>(b.clicks||0)-(a.clicks||0));
- const g=$('grid');g.innerHTML='';view.slice(0,240).forEach(s=>g.appendChild(card(s)));
- $('count').textContent=view.length+' stations found'+(q?' in all countries':'')+(view.length>240?' (showing the first 240, use search)':'');
+ const g=$('grid');g.innerHTML='';const frag=document.createDocumentFragment();view.slice(0,80).forEach(s=>frag.appendChild(card(s)));g.appendChild(frag);
+ $('count').textContent=view.length+' stations found'+(q?' in all countries':'')+(view.length>80?' (showing the first 80, use search)':'');
  const suggOn=S.suggMode==='on'||(S.suggMode!=='off'&&window.innerWidth>640);
  $('suggSec').style.display=suggOn?'':'none';
  if(suggOn){
@@ -290,10 +291,11 @@ function applyAudio(){audio.volume=Math.min(1,S.vol/100);$('vol').value=S.vol;$(
  if(gainNode){gainNode.gain.value=Math.max(0,S.vol/100);bassNode.gain.value=S.bass;trebleNode.gain.value=S.treble}}
 function freqOf(s){let h=0;for(const c of s.name)h=(h*31+c.charCodeAt(0))%1000;return 87.5+h/1000*20.5}function play(s){cur=s;audio.muted=false;if(!S.vol)S.vol=100;const f=freqOf(s);$('freqVal').textContent=f.toFixed(1)+' MHz';$('needle').style.left=((f-87.5)/20.5*100)+'%';$('tuneKnob').style.transform='rotate('+((f-87.5)/20.5*270-135)+'deg)';$('now').textContent=s.name;$('meta').textContent=[s.country,s.language,s.codec,s.bitrate?s.bitrate+' kbps':''].filter(Boolean).join(' · ');
  $('art').src=s.favicon||'';$('art').style.visibility=s.favicon?'visible':'hidden';syncFav();
- audio.src=s.url;ensureAudio();if(actx&&actx.state==='suspended')actx.resume();applyAudio();
+ audio.src=s.url;if(S.vol>100||S.bass||S.treble)ensureAudio();if(actx&&actx.state==='suspended')actx.resume();applyAudio();
  audio.play().then(()=>{$('status').textContent='Playing — audio comes directly from the station.'}).catch(()=>{$('status').textContent='Tap the play button for sound (the browser blocks autoplay).'});
  if(s.uuid&&s.uuid.length>20)fetch('https://de1.api.radio-browser.info/json/url/'+s.uuid).catch(()=>{});
  history.replaceState(null,'','#'+encodeURIComponent(s.name))}
+document.addEventListener('visibilitychange',()=>document.body.classList.toggle('hidden',document.hidden));
 audio.onplaying=()=>{$('play').innerHTML='<svg class="ic lg" aria-hidden="true"><use href="#i-pause"></use></svg>';$('player').classList.add('playing')};
 audio.onpause=()=>{$('play').innerHTML='<svg class="ic lg" aria-hidden="true"><use href="#i-play"></use></svg>';$('player').classList.remove('playing')};
 audio.onerror=()=>{if(cur)$('status').textContent='This station is not playing right now — choose another, or tap Next.'};
@@ -303,7 +305,7 @@ function step(d){if(!view.length)return;let i=cur?view.indexOf(cur):-1;play(view
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 $('favNow').onclick=()=>{if(cur){toggleFav(cur);apply()}};
 $('share').onclick=async()=>{const u=location.href;try{await navigator.share({title:cur?cur.name:'Free Live Radio',url:u})}catch(e){await navigator.clipboard.writeText(u);$('status').textContent='Link copied.'}};
-$('vol').oninput=e=>{S.vol=+e.target.value;ensureAudio();applyAudio();save()};
+$('vol').oninput=e=>{S.vol=+e.target.value;if(S.vol>100)ensureAudio();applyAudio();save()};
 
 let gTimer=null;
 async function ensureGlobal(q){
@@ -327,7 +329,7 @@ function dropdown(){const q=$('q').value.trim().toLowerCase();if(q.length>=2)ens
  d.innerHTML=list.map((s,i)=>`<div class="di ${i===sel?'sel':''}" data-i="${i}"><img src="${s.favicon||''}" onerror="this.style.visibility='hidden'"><div><b></b><small>${s.city?s.city+', ':''}${s.state?s.state+' · ':''}${s.country||''} ${s.language?'· '+s.language:''}</small></div><span class="play"><svg class="ic" aria-hidden="true"><use href="#i-play"></use></svg> Play</span></div>`).join('');
  [...d.children].forEach((el,i)=>{el.querySelector('b').textContent=list[i].name;el.onclick=()=>{d.classList.remove('show');play(list[i])}});
  d.classList.add('show');d._list=list}
-$('q').oninput=()=>{sel=-1;dropdown();apply()};
+let qT;$('q').oninput=()=>{sel=-1;clearTimeout(qT);qT=setTimeout(()=>{dropdown();apply()},140)};
 $('q').onfocus=dropdown;
 document.addEventListener('click',e=>{if(!e.target.closest('.searchwrap'))$('drop').classList.remove('show')});
 $('q').onkeydown=e=>{const list=$('drop')._list||[];if(e.key==='ArrowDown'){sel=Math.min(sel+1,list.length-1);dropdown()}else if(e.key==='ArrowUp'){sel=Math.max(sel-1,0);dropdown()}else if(e.key==='Enter'&&list[Math.max(sel,0)]){$('drop').classList.remove('show');play(list[Math.max(sel,0)])}else if(e.key==='Escape')$('drop').classList.remove('show')};
